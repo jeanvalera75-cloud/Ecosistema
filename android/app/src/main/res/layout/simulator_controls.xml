@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/simulatorControls" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:visibility="gone">
+    <TextView android:id="@+id/txtSimulacion" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingVertical="6dp" android:textSize="13sp" android:text="@string/traffic"
+        android:textColor="@color/vm_label"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/simTabRutas" style="@style/VmButton" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/routes"/>
+        <Button android:id="@+id/simTabMapa" style="@style/VmButton" android:layout_width="0dp"
+            android:layout_marginHorizontal="4dp" android:layout_weight="1" android:text="@string/map"/>
+        <Button android:id="@+id/simPause" style="@style/VmButton" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/pause" android:visibility="gone"/>
+        <Button android:id="@+id/simDetener" style="@style/VmButton" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/stop" android:textColor="@color/vm_alert"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/simPanelMapa" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+        <Button android:id="@+id/simHorario" style="@style/VmButton" android:text="@string/schedule"/>
+        <Button android:id="@+id/simSemaforo" style="@style/VmButton" android:text="@string/new_signal"/>
+        <Button android:id="@+id/simLimpiar" style="@style/VmButton" android:text="@string/clear_signals"/>
+    </LinearLayout>
+</LinearLayout>

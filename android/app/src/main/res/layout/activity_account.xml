@@ -1,0 +1,48 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/accountScroll" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:background="@color/vm_ink">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout style="@style/VmStack" android:layout_width="0dp" android:layout_margin="16dp"
+            android:padding="18dp" android:background="@drawable/vm_surface"
+            app:layout_constraintWidth_max="480dp" app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <LinearLayout style="@style/VmRow">
+                <TextView style="@style/VmText.Title" android:layout_width="0dp" android:layout_weight="1"
+                    android:text="@string/brand_name" android:drawablePadding="8dp" app:drawableStartCompat="@drawable/vm_logo"/>
+                <ImageButton android:id="@+id/closeAccount" style="@style/VmIcon"
+                    android:contentDescription="@string/close" android:src="@drawable/vm_ic_clear"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/authPanel" style="@style/VmStack" android:visibility="gone">
+                <TextView android:id="@+id/authTitle" style="@style/VmText.Title" android:layout_marginTop="24dp" android:text="@string/login"/>
+                <TextView android:id="@+id/authReason" style="@style/VmText" android:text="@string/login_help"/>
+                <TextView style="@style/VmText" android:text="@string/email" android:labelFor="@id/accountEmail" android:layout_marginTop="18dp"/>
+                <EditText android:id="@+id/accountEmail" style="@style/VmInput" android:inputType="textEmailAddress"
+                    android:imeOptions="actionNext" android:autofillHints="emailAddress" android:maxLength="254"/>
+                <TextView style="@style/VmText" android:text="@string/password" android:labelFor="@id/accountPassword"/>
+                <EditText android:id="@+id/accountPassword" style="@style/VmInput" android:inputType="textPassword"
+                    android:imeOptions="actionDone" android:autofillHints="password" android:saveEnabled="false"
+                    android:hint="@string/password_hint" android:maxLength="128"/>
+                <Button android:id="@+id/authSubmit" style="@style/VmButton.Action" android:layout_marginTop="18dp" android:text="@string/login"/>
+                <Button android:id="@+id/authChange" style="@style/VmButton" android:text="@string/create" app:backgroundTint="@android:color/transparent" android:textColor="@color/vm_accent"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/historyPanel" style="@style/VmStack" android:visibility="gone">
+                <TextView android:id="@+id/identity" style="@style/VmText" android:textColor="@color/vm_accent"/>
+                <LinearLayout style="@style/VmRow">
+                    <TextView style="@style/VmText.Title" android:layout_width="0dp" android:layout_weight="1" android:text="@string/history_title" android:textSize="22sp"/>
+                    <ImageButton android:id="@+id/refreshHistory" style="@style/VmIcon" android:src="@drawable/vm_ic_refresh" android:contentDescription="@string/refresh"/>
+                </LinearLayout>
+                <LinearLayout style="@style/VmRow" android:layout_marginVertical="10dp">
+                    <Button android:id="@+id/realTab" style="@style/VmButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/real"/>
+                    <Button android:id="@+id/simTab" style="@style/VmButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/simulated"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/entries" style="@style/VmStack"/>
+                <Button android:id="@+id/more" style="@style/VmButton" android:visibility="gone" android:text="@string/load_more"/>
+            </LinearLayout>
+            <ProgressBar android:id="@+id/accountBusy" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:layout_margin="14dp"/>
+            <TextView android:id="@+id/accountStatus" style="@style/VmText" android:accessibilityLiveRegion="polite" android:text="@string/loading"/>
+            <Button android:id="@+id/retryAccount" style="@style/VmButton" android:visibility="gone" android:text="@string/try_again"/>
+            <Button android:id="@+id/logout" style="@style/VmButton" android:visibility="gone" android:textColor="@color/vm_alert" android:text="@string/logout" android:layout_marginTop="8dp"/>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

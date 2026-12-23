@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/explore" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="4dp" android:paddingBottom="6dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:letterSpacing="0.16" android:textSize="11sp" android:textStyle="bold"
+        android:textColor="@color/vm_accent" android:text="@string/region"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:letterSpacing="-0.035" android:textSize="22sp" android:textStyle="bold"
+        android:textColor="@color/vm_text" android:text="@string/district"/>
+    <Button android:id="@+id/demo" style="@style/VmButton.Action" android:text="@string/demo"
+        android:textSize="14sp" android:minHeight="48dp" android:layout_marginTop="6dp"/>
+    <Button android:id="@+id/avenueToggle" style="@style/VmButton" android:text="@string/avenues"
+        android:gravity="center_vertical|start" app:drawableEndCompat="@drawable/vm_ic_plus"
+        android:backgroundTint="@android:color/transparent"/>
+    <LinearLayout android:id="@+id/avenues" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"/>
+</LinearLayout>

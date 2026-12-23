@@ -1,0 +1,11 @@
+<resources>
+    <color name="vm_accent">#40E9E4</color>
+    <color name="vm_ink">#050D19</color>
+    <color name="vm_sheet">#FC091525</color>
+    <color name="vm_field">#102136</color>
+    <color name="vm_line">#29435B</color>
+    <color name="vm_label">#B8CADC</color>
+    <color name="vm_text">#FFFFFF</color>
+    <color name="vm_alert">#FF9B91</color>
+    <color name="vm_selected">#113641</color>
+</resources>

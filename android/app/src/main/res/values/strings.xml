@@ -1,0 +1,83 @@
+<resources>
+    <string name="app_name">VesMove</string>
+    <string name="map_center">Centro del mapa</string>
+    <string name="north">N ↑</string>
+    <string name="align_north">Orientar al norte</string>
+    <string name="zoom_out">Alejar</string>
+    <string name="zoom_in">Acercar</string>
+    <string name="my_location">Mi ubicación</string>
+    <string name="confirm_point">Confirmar ubicación</string>
+    <string name="cancel">Cancelar</string>
+    <string name="directions">Cómo llegar</string>
+    <string name="start_navigation">Iniciar navegación</string>
+    <string name="stop_navigation">Finalizar navegación</string>
+    <string name="back_map">Volver al mapa</string>
+    <string name="simulator">Simulador</string>
+    <string name="collapse">Ocultar panel</string>
+    <string name="expand">Mostrar panel</string>
+    <string name="swap">Intercambiar origen y destino</string>
+    <string name="reset">Limpiar ruta</string>
+    <string name="pick_destination">Elegir destino en el mapa</string>
+    <string name="destination">Elegir destino</string>
+    <string name="clear_search">Limpiar búsqueda</string>
+    <string name="search">Buscar</string>
+    <string name="traffic">Tráfico experimental</string>
+    <string name="routes">Rutas</string>
+    <string name="map">Mapa</string>
+    <string name="stop">Detener</string>
+    <string name="schedule">Configurar horario</string>
+    <string name="new_signal">Agregar semáforo</string>
+    <string name="clear_signals">Limpiar semáforos</string>
+    <string name="simulate">Simular navegación</string>
+    <string name="district">Villa El Salvador</string>
+    <string name="region">LIMA, PERÚ</string>
+    <string name="avenues">Avenidas principales</string>
+    <string name="demo">Simular en Pastor Sevilla</string>
+    <string name="street_search">Distrito, avenida o calle</string>
+    <string name="brand_name">Ves<font color="#40E9E4">Move</font></string>
+    <string name="demo_hint">Elige un horario para simular el recorrido de Pastor Sevilla</string>
+    <string-array name="avenue_names">
+        <item>Av. Pastor Sevilla</item>
+        <item>Av. Revolución</item>
+        <item>Av. El Sol</item>
+        <item>Av. César Vallejo</item>
+        <item>Av. José Carlos Mariátegui</item>
+        <item>Av. Separadora Industrial</item>
+    </string-array>
+    <string name="account">Mi cuenta</string>
+    <string name="history">Historial</string>
+    <string name="real">Realizadas</string>
+    <string name="simulated">Simuladas</string>
+    <string name="login">Iniciar sesión</string>
+    <string name="register">Crear cuenta</string>
+    <string name="login_help">Usa el mismo correo en la web y en Android para consultar tus rutas.</string>
+    <string name="login_sim">Inicia sesión para usar el simulador y guardar tus recorridos.</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="password_hint">Mínimo 8 caracteres</string>
+    <string name="logout">Cerrar sesión</string>
+    <string name="create">Crear una cuenta</string>
+    <string name="already">Ya tengo una cuenta</string>
+    <string name="load_more">Ver más</string>
+    <string name="try_again">Reintentar</string>
+    <string name="delete_trip">Eliminar recorrido</string>
+    <string name="reuse">Usar estos puntos</string>
+    <string name="history_title">Historial de rutas</string>
+    <string name="pause">Pausa</string>
+    <string name="resume">Seguir</string>
+    <string name="refresh">Actualizar historial</string>
+    <string name="loading">Comprobando sesión…</string>
+    <string name="close">Cerrar</string>
+    <string name="trip_points">%1$s → %2$s</string>
+    <string name="trip_metrics">%1$.2f km · %2$s · %3$s</string>
+    <string name="from_place">Desde: %1$s</string>
+    <string name="trip_stopped">Recorrido detenido</string>
+    <string name="planning_simulation">Calculando ruta simulada…</string>
+    <string name="schedule_unconfirmed">Horario sin confirmar</string>
+    <string name="choose_route">Selecciona una ruta</string>
+    <string name="use_schedule">Usar este horario</string>
+    <string name="day_type">Tipo de día</string>
+    <string name="virtual_hour">Hora virtual</string>
+    <string name="experimental_segments">Tráfico experimental · %1$d tramos</string>
+    <string name="signal_seconds">%1$s (segundos)</string>
+</resources>

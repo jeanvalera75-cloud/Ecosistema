@@ -1,0 +1,214 @@
+{
+  "version": 8,
+  "name": "Villa El Salvador",
+  "sources": {
+    "ves": {
+      "type": "geojson",
+      "data": "asset://map/district.geojson",
+      "attribution": "© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> · ODbL"
+    }
+  },
+  "layers": [
+    {
+      "id": "sea",
+      "type": "background",
+      "paint": {
+        "background-color": "#081322"
+      }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "ves",
+      "filter": [
+        "==",
+        "kind",
+        "district"
+      ],
+      "paint": {
+        "fill-color": "#0d1f33",
+        "fill-outline-color": "#355270"
+      }
+    },
+    {
+      "id": "blocks",
+      "type": "fill",
+      "source": "ves",
+      "filter": [
+        "==",
+        "kind",
+        "block"
+      ],
+      "paint": {
+        "fill-color": "#132942",
+        "fill-opacity": 0.75
+      }
+    },
+    {
+      "id": "street",
+      "type": "line",
+      "source": "ves",
+      "filter": [
+        "all",
+        [
+          "==",
+          "kind",
+          "road"
+        ],
+        [
+          "==",
+          "rank",
+          0
+        ]
+      ],
+      "paint": {
+        "line-color": "#25425d",
+        "line-width": {
+          "stops": [
+            [
+              11,
+              0.45
+            ],
+            [
+              14,
+              1.6
+            ],
+            [
+              18,
+              7
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "casing",
+      "type": "line",
+      "source": "ves",
+      "filter": [
+        "all",
+        [
+          "==",
+          "kind",
+          "road"
+        ],
+        [
+          ">",
+          "rank",
+          0
+        ]
+      ],
+      "paint": {
+        "line-color": "#091624",
+        "line-width": {
+          "stops": [
+            [
+              11,
+              1.6
+            ],
+            [
+              14,
+              5
+            ],
+            [
+              18,
+              15
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "avenues",
+      "type": "line",
+      "source": "ves",
+      "filter": [
+        "all",
+        [
+          "==",
+          "kind",
+          "road"
+        ],
+        [
+          ">",
+          "rank",
+          0
+        ]
+      ],
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round"
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "rank"
+          ],
+          3,
+          "#5682ac",
+          2,
+          "#41678c",
+          "#345578"
+        ],
+        "line-width": {
+          "stops": [
+            [
+              11,
+              1
+            ],
+            [
+              14,
+              3
+            ],
+            [
+              18,
+              12
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "glow",
+      "type": "line",
+      "source": "ves",
+      "filter": [
+        "==",
+        "name",
+        "Av. Mariano Pastor Sevilla"
+      ],
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#27d9df",
+        "line-width": 13,
+        "line-opacity": 0.2
+      }
+    },
+    {
+      "id": "highlight",
+      "type": "line",
+      "source": "ves",
+      "filter": [
+        "==",
+        "name",
+        "Av. Mariano Pastor Sevilla"
+      ],
+      "layout": {
+        "line-join": "round",
+        "line-cap": "round",
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": "#45e5db",
+        "line-width": 3,
+        "line-opacity": 0.95
+      }
+    }
+  ]
+}

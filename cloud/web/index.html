@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1727">
+  <title>VesMove · Villa El Salvador</title>
+  <link rel="icon" href="/brand.svg">
+  <link rel="stylesheet" href="/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/vendor/maplibre-gl.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="map" aria-label="Mapa de Villa El Salvador"></div>
+  <div id="mapError" role="alert" hidden>El mapa requiere WebGL. Puedes seguir buscando y calculando rutas desde el panel.</div>
+  <div class="toolbar">
+    <button id="simulator"><i data-icon="play"></i>Simulador</button>
+    <button id="account"><i data-icon="circle-user-round"></i><span id="userLabel">Iniciar sesión</span></button>
+  </div>
+  <main id="sheet">
+    <header>
+      <h1><img src="/brand.svg" alt="" width="36" height="30">Ves<span>Move</span></h1>
+      <button class="icon" id="collapse" aria-label="Ocultar panel" aria-expanded="true"><i data-icon="chevron-up"></i></button>
+    </header>
+    <div id="panel">
+      <nav aria-label="Navegación principal">
+        <button data-tab="explore" aria-pressed="true"><i data-icon="map"></i>Mapa</button>
+        <button data-tab="routes"><i data-icon="route"></i>Rutas</button>
+        <button data-tab="history"><i data-icon="history"></i>Historial</button>
+      </nav>
+      <section id="explore">
+        <div class="field search"><i data-icon="search"></i><input id="search" autocomplete="off" aria-label="Buscar un lugar" placeholder="Buscar calle, avenida o lugar"><button class="icon clear" hidden aria-label="Borrar búsqueda"><i data-icon="x"></i></button></div>
+        <div class="results" hidden></div>
+        <div class="region"><i data-icon="map-pin"></i>LIMA, PERÚ</div>
+        <h2>Villa El Salvador</h2>
+        <button class="primary" id="demo"><i data-icon="play"></i>Simular en Pastor Sevilla<i data-icon="arrow-up-right"></i></button>
+        <h3>Avenidas principales</h3>
+        <div id="avenues"></div>
+      </section>
+      <section id="routes" hidden>
+        <div class="region" id="mode"></div>
+        <h2 id="routeTitle">Cómo llegar</h2>
+        <div id="points">
+          <div class="field"><i data-icon="circle-dot"></i><input id="origin" autocomplete="off" placeholder="Elegir origen" aria-label="Origen"><button id="gps" class="icon" title="Usar mi ubicación" aria-label="Usar mi ubicación"><i data-icon="locate-fixed"></i></button><button data-pick="origin" class="icon" title="Marcar origen" aria-label="Marcar origen en el mapa"><i data-icon="crosshair"></i></button></div>
+          <div class="results" hidden></div>
+          <div class="field"><i data-icon="map-pin"></i><input id="destination" autocomplete="off" placeholder="Elegir destino" aria-label="Destino"><button class="icon" data-pick="destination" title="Marcar destino" aria-label="Marcar destino en el mapa"><i data-icon="crosshair"></i></button></div>
+          <div class="results" hidden></div>
+          <div class="row">
+            <button class="text" id="swap"><i data-icon="arrow-down-up"></i>Intercambiar</button>
+            <button class="text muted" id="reset"><i data-icon="rotate-ccw"></i>Limpiar</button>
+          </div>
+        </div>
+        <div id="simulation" hidden>
+          <div class="row selectors">
+            <label>Día<select id="day"><option value="laboral">Laborable</option><option value="sabado">Sábado</option><option value="domingo">Domingo</option></select></label>
+            <label>Hora<select id="hour"></select></label>
+            <label>Velocidad<select id="speed"><option>1</option><option>5</option><option>10</option><option selected>60</option></select></label>
+          </div>
+          <div class="row"><button class="text" id="addSignal"><i data-icon="plus"></i>Semáforo virtual</button><button class="text muted" id="clearSignals">Quitar todos</button></div>
+        </div>
+        <div id="summary" hidden>
+          <div class="row"><strong id="duration"></strong><span id="distance"></span></div>
+          <div id="progress" hidden><progress max="1" value="0"></progress><span id="tripStatus"></span></div>
+          <p id="details"></p>
+        </div>
+        <button class="primary" id="calculate"><i data-icon="route"></i>Calcular ruta</button>
+        <button class="primary" id="start" hidden></button>
+        <div class="row" id="live" hidden>
+          <button class="secondary" id="pause">Pausar</button>
+          <button class="primary" id="finish">Finalizar</button>
+        </div>
+        <p class="notice" id="notice"></p>
+      </section>
+      <section id="history" hidden>
+        <div class="region">MI ACTIVIDAD</div>
+        <div class="row">
+          <h2>Historial de rutas</h2>
+          <button id="refreshHistory" class="icon" aria-label="Actualizar historial" title="Actualizar historial"><i data-icon="refresh-cw"></i></button>
+        </div>
+        <div class="switch" aria-label="Tipo de recorrido">
+          <button data-kind="real" aria-pressed="true">Realizadas</button>
+          <button data-kind="simulated">Simuladas</button>
+        </div>
+        <div id="entries" aria-live="polite"></div>
+        <button class="secondary" id="more" hidden>Ver más</button>
+      </section>
+    </div>
+  </main>
+  <div class="tools">
+    <button id="north" class="icon" aria-label="Orientar al norte" title="Orientar al norte"><i data-icon="navigation-2"></i></button>
+    <div><button id="zoomIn" class="icon" aria-label="Acercar"><i data-icon="plus"></i></button><button id="zoomOut" class="icon" aria-label="Alejar"><i data-icon="minus"></i></button></div>
+    <button id="locate" class="icon" aria-label="Centrar en mi ubicación" title="Mi ubicación"><i data-icon="locate-fixed"></i></button>
+  </div>
+  <button id="pickHint" hidden><span></span><i data-icon="x"></i></button>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="auth">
+    <form id="credentials">
+      <div class="row"><img src="/brand.svg" alt="VesMove" width="38"><button class="icon" type="button" data-close aria-label="Cerrar"><i data-icon="x"></i></button></div>
+      <h2 id="authTitle">Iniciar sesión</h2>
+      <p id="authReason"></p>
+      <label>Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="nombre@correo.com"></label>
+      <label>Contraseña<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="Mínimo 8 caracteres"></label>
+      <p class="error" role="alert" id="authError"></p>
+      <button class="primary" id="submit">Iniciar sesión</button>
+      <button type="button" class="text" id="toggleAuth">Crear una cuenta</button>
+    </form>
+  </dialog>
+  <dialog id="profile">
+    <div class="row"><h2>Mi cuenta</h2><button class="icon" data-close aria-label="Cerrar"><i data-icon="x"></i></button></div>
+    <p id="email"></p>
+    <button class="secondary" id="myTrips"><i data-icon="history"></i>Ver mi historial</button>
+    <button class="text" id="logout"><i data-icon="log-out"></i>Cerrar sesión</button>
+  </dialog>
+  <dialog id="signal">
+    <form id="cycle">
+      <h2>Semáforo virtual</h2>
+      <p>Duración de cada fase en segundos.</p>
+      <div class="row">
+        <label>Rojo<input name="rojo" type="number" value="45" min="5" max="180" required></label>
+        <label>Verde<input name="verde" type="number" value="35" min="5" max="180" required></label>
+        <label>Amarillo<input name="amarillo" type="number" value="3" min="2" max="10" required></label>
+      </div>
+      <button class="primary">Añadir semáforo</button>
+      <button type="button" class="text" data-close>Cancelar</button>
+    </form>
+  </dialog>
+  <dialog id="confirm">
+    <h2 id="confirmTitle"></h2><p id="confirmBody"></p>
+    <button class="primary" id="confirmAction"></button>
+    <button class="secondary" id="discard" hidden>Descartar recorrido</button>
+    <button class="text" data-close>Cancelar</button>
+  </dialog>
+</body>
+</html>

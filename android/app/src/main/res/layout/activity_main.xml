@@ -1,0 +1,129 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootVesMove" android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <org.maplibre.android.maps.MapView android:id="@+id/mapView"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <com.example.vesmove.map.MapLabels android:id="@+id/mapLabels"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:importantForAccessibility="no"/>
+
+    <ImageView android:id="@+id/cursorMapa" android:layout_width="48dp" android:layout_height="48dp"
+        android:layout_gravity="center" android:visibility="gone" android:padding="7dp"
+        android:background="@drawable/vm_surface" android:src="@drawable/vm_ic_location"
+        android:contentDescription="@string/map_center"/>
+
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/controlesMapa"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+
+        <LinearLayout android:id="@+id/mapTools" android:orientation="horizontal"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/vm_surface" android:elevation="4dp"
+            android:layout_marginBottom="10dp" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/actions">
+            <Button android:id="@+id/btnNorte" style="@style/VmButton" android:layout_width="48dp"
+                android:text="@string/north" android:contentDescription="@string/align_north"
+                app:backgroundTint="@android:color/transparent"/>
+            <ImageButton android:id="@+id/btnZoomMenos" style="@style/VmIcon"
+                android:src="@drawable/vm_ic_minus" android:contentDescription="@string/zoom_out"/>
+            <ImageButton android:id="@+id/btnZoomMas" style="@style/VmIcon"
+                android:src="@drawable/vm_ic_plus" android:contentDescription="@string/zoom_in"/>
+            <ImageButton android:id="@+id/btnUbicacion" style="@style/VmIcon"
+                android:src="@drawable/vm_ic_location" android:contentDescription="@string/my_location"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/actions" android:orientation="vertical"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            app:layout_constraintWidth_max="480dp" app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+            <Button android:id="@+id/btnConfirmarPunto" style="@style/VmButton.Action"
+                android:visibility="gone" android:text="@string/confirm_point"/>
+            <Button android:id="@+id/btnCancelarPunto" style="@style/VmButton"
+                android:visibility="gone" android:text="@string/cancel"/>
+            <Button android:id="@+id/btnRuta" style="@style/VmButton.Action"
+                android:text="@string/directions" app:icon="@drawable/vm_ic_route"/>
+            <Button android:id="@+id/btnIniciarNavegacion" style="@style/VmButton.Action"
+                android:visibility="gone" android:text="@string/start_navigation" app:icon="@drawable/vm_ic_go"/>
+            <Button android:id="@+id/btnFinalizarNavegacion" style="@style/VmButton.Action"
+                android:visibility="gone" android:text="@string/stop_navigation" app:backgroundTint="@color/vm_alert"/>
+        </LinearLayout>
+
+        <ScrollView android:id="@+id/planner" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:background="@drawable/vm_surface" android:elevation="6dp" android:layout_marginBottom="8dp"
+            app:layout_constraintWidth_max="480dp" app:layout_constrainedHeight="true"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintVertical_bias="0"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/mapTools">
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:paddingHorizontal="10dp">
+                <LinearLayout android:id="@+id/barraSelector" android:orientation="vertical"
+                    android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:gravity="center_vertical" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="horizontal">
+                        <Button android:id="@+id/simVolver" style="@style/VmButton" android:visibility="gone"
+                            android:layout_width="48dp" app:icon="@drawable/vm_ic_back" app:iconPadding="0dp"
+                            app:iconGravity="textStart" android:contentDescription="@string/back_map"/>
+                        <TextView android:id="@+id/brand" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content" android:text="@string/brand_name" android:textStyle="bold"
+                            android:textSize="21sp" android:letterSpacing="-0.03" android:gravity="center_vertical"
+                            app:drawableStartCompat="@drawable/vm_logo" android:drawablePadding="8dp"
+                            android:textColor="@color/vm_text"/>
+                        <ImageButton android:id="@+id/openAccount" style="@style/VmIcon"
+                            android:src="@drawable/vm_ic_account" android:contentDescription="@string/account"/>
+                        <Button android:id="@+id/simOpen" style="@style/VmButton" android:layout_width="wrap_content"
+                            android:text="@string/simulator" android:textColor="@color/vm_accent"/>
+                        <ImageButton android:id="@+id/collapse" style="@style/VmIcon"
+                            android:src="@drawable/vm_ic_up" android:contentDescription="@string/collapse"/>
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/mainTabs" android:layout_width="match_parent"
+                        android:orientation="horizontal" android:layout_height="wrap_content">
+                        <Button android:id="@+id/mapTab" style="@style/VmButton" android:text="@string/map"
+                            android:layout_width="0dp" android:layout_weight="1" app:icon="@drawable/vm_ic_pin" app:iconGravity="textStart" app:iconSize="17dp" app:iconPadding="4dp" android:textSize="12sp"/>
+                        <Button android:id="@+id/routeTab" style="@style/VmButton" android:text="@string/routes"
+                            android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp"
+                            app:icon="@drawable/vm_ic_route" app:iconGravity="textStart" app:iconSize="17dp" app:iconPadding="4dp" android:textSize="12sp"/>
+                        <Button android:id="@+id/historyTab" style="@style/VmButton" android:text="@string/history"
+                            android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp"
+                            app:icon="@drawable/vm_ic_history" app:iconGravity="textStart" app:iconSize="17dp" app:iconPadding="4dp" android:textSize="12sp"/>
+                    </LinearLayout>
+                    <include layout="@layout/simulator_controls"/>
+                    <LinearLayout android:id="@+id/simPanelRutas" android:orientation="vertical"
+                        android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <LinearLayout android:id="@+id/simSelectorRutas" android:gravity="center_vertical"
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                            <Button android:id="@+id/btnOrigen" style="@style/VmButton" android:layout_width="0dp"
+                                android:layout_weight="1" android:gravity="center_vertical|start"
+                                android:maxLines="1" android:ellipsize="end" app:icon="@drawable/vm_ic_origin"/>
+                            <ImageButton android:id="@+id/btnIntercambiar" style="@style/VmIcon"
+                                android:src="@drawable/vm_ic_swap" android:contentDescription="@string/swap"/>
+                            <ImageButton android:id="@+id/btnLimpiarPlan" style="@style/VmIcon"
+                                android:src="@drawable/vm_ic_reset" android:contentDescription="@string/reset"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/filaBusqueda" android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="6dp"
+                    android:background="@drawable/vm_control">
+                    <ImageButton android:id="@+id/btnDestinoMapa" style="@style/VmIcon"
+                        android:src="@drawable/vm_ic_pin" android:contentDescription="@string/pick_destination"/>
+                    <EditText android:id="@+id/etBuscar" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:minHeight="48dp" android:background="@null"
+                        android:hint="@string/destination" android:textColor="@color/vm_text" android:textSize="15sp"
+                        android:textColorHint="@color/vm_label" android:singleLine="true" android:inputType="text" android:importantForAutofill="no"
+                        android:imeOptions="actionSearch|flagNoExtractUi"/>
+                    <ImageButton android:id="@+id/btnLimpiarBusqueda" style="@style/VmIcon" android:visibility="gone"
+                        android:src="@drawable/vm_ic_clear" android:contentDescription="@string/clear_search"/>
+                    <ImageButton android:id="@+id/btnBuscar" style="@style/VmIcon"
+                        android:src="@drawable/vm_ic_search" android:contentDescription="@string/search"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/scrollSugerencias" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <LinearLayout android:id="@+id/panelSugerencias" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"/>
+                </LinearLayout>
+                <include layout="@layout/explore"/>
+            </LinearLayout>
+        </ScrollView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

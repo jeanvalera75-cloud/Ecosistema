@@ -1,0 +1,17 @@
+# El disco persistente requiere un plan de pago en Render.
+# Este archivo no crea recursos hasta que se aplica como Blueprint.
+services:
+  - type: web
+    name: vesmove-traffic
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements-cloud.txt
+    startCommand: python -m uvicorn server.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: VESMOVE_DB_PATH
+        value: /var/data/vesmove.sqlite3
+    disk:
+      name: vesmove-data
+      mountPath: /var/data
+      sizeGB: 1

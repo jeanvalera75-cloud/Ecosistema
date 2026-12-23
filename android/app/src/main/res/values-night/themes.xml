@@ -1,0 +1,15 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.VesMove" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Customize your dark theme here. -->
+        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/vm_accent</item>
+        <item name="colorOnPrimary">@color/vm_ink</item>
+        <item name="colorSecondary">#027D9A</item>
+        <item name="colorSurface">@color/vm_sheet</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="android:windowBackground">@color/vm_ink</item>
+        <item name="android:statusBarColor">@color/vm_ink</item>
+        <item name="android:navigationBarColor">#0E192B</item>
+    </style>
+</resources>

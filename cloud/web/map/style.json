@@ -1,0 +1,21 @@
+{
+  "version": 8,
+  "name": "Villa El Salvador",
+  "glyphs": "asset://map/{fontstack}/{range}.pbf",
+  "sources": {
+    "ves": {"type": "geojson", "data": "asset://map/district.geojson", "attribution": "© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> · ODbL"}
+  },
+  "layers": [
+    {"id":"sea","type":"background","paint":{"background-color":"#081322"}},
+    {"id":"land","type":"fill","source":"ves","filter":["==","kind","district"],"paint":{"fill-color":"#0d1f33","fill-outline-color":"#355270"}},
+    {"id":"blocks","type":"fill","source":"ves","filter":["==","kind","block"],"paint":{"fill-color":"#132942","fill-opacity":0.75}},
+    {"id":"street","type":"line","source":"ves","filter":["all",["==","kind","road"],["==","rank",0]],"paint":{"line-color":"#25425d","line-width":{"stops":[[11,0.45],[14,1.6],[18,7]]}}},
+    {"id":"casing","type":"line","source":"ves","filter":["all",["==","kind","road"],[">","rank",0]],"paint":{"line-color":"#091624","line-width":{"stops":[[11,1.6],[14,5],[18,15]]}}},
+    {"id":"avenues","type":"line","source":"ves","filter":["all",["==","kind","road"],[">","rank",0]],"layout":{"line-join":"round","line-cap":"round"},"paint":{"line-color":["match",["get","rank"],3,"#5682ac",2,"#41678c","#345578"],"line-width":{"stops":[[11,1],[14,3],[18,12]]}}},
+    {"id":"local-label","type":"symbol","source":"ves","minzoom":15,"filter":["all",["==","kind","road"],["!=","name",""],["==","rank",0]],"layout":{"symbol-placement":"line","text-field":"{name}","text-font":["NotoSans"],"text-size":11,"symbol-spacing":400},"paint":{"text-color":"#97b1ce","text-halo-color":"#0b192c","text-halo-width":1.6}},
+    {"id":"poi-0","type":"symbol","source":"ves","filter":["all",["==","kind","poi"],["==","rank",0]],"layout":{"text-field":"{name}","text-font":["NotoSans"],"text-size":12,"text-padding":16,"text-max-width":11,"text-line-height":1.2},"paint":{"text-color":["match",["get","category"],"park","#64c4ae","hospital","#f3a7ac","#a7bee2"],"text-halo-color":"#091929","text-halo-width":1.7},"minzoom":11},
+    {"id":"poi-1","type":"symbol","source":"ves","filter":["all",["==","kind","poi"],["==","rank",1]],"layout":{"text-field":"{name}","text-font":["NotoSans"],"text-size":12,"text-padding":16,"text-max-width":11,"text-line-height":1.2},"paint":{"text-color":["match",["get","category"],"park","#64c4ae","hospital","#f3a7ac","#a7bee2"],"text-halo-color":"#091929","text-halo-width":1.7},"minzoom":14},
+    {"id":"poi-2","type":"symbol","source":"ves","filter":["all",["==","kind","poi"],["==","rank",2]],"layout":{"text-field":"{name}","text-font":["NotoSans"],"text-size":12,"text-padding":16,"text-max-width":11,"text-line-height":1.2},"paint":{"text-color":["match",["get","category"],"park","#64c4ae","hospital","#f3a7ac","#a7bee2"],"text-halo-color":"#091929","text-halo-width":1.7},"minzoom":15.5},
+    {"id":"main-label","type":"symbol","source":"ves","filter":["all",["==","kind","road"],["!=","name",""],[">","rank",0]],"layout":{"symbol-placement":"line","text-field":"{name}","text-font":["NotoSans"],"text-size":{"stops":[[11,10],[14,12],[17,15]]},"text-padding":6,"symbol-spacing":410,"text-letter-spacing":0.02},"paint":{"text-color":"#d2e2f6","text-halo-color":"#12273c","text-halo-width":2}}
+  ]
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp" android:background="?android:attr/selectableItemBackground" android:focusable="true" android:clickable="true">
+    <TextView android:id="@+id/nombreResultado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/vm_text" android:textStyle="bold" android:textSize="15sp" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/direccionResultado" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/vm_label" android:textSize="12sp" android:maxLines="2" android:ellipsize="end"/>
+</LinearLayout>
