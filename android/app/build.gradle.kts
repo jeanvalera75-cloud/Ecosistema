@@ -21,22 +21,23 @@ android {
 
     defaultConfig {
         buildConfigField("String", "OSRM_URL", endpoint("vesmove.osrmUrl", "https://router.project-osrm.org"))
-        buildConfigField("String", "TRAFFIC_URL", endpoint("vesmove.trafficUrl", "https://vesmove-traffic-cloud.onrender.com"))
+        buildConfigField("String", "TRAFFIC_URL", endpoint("vesmove.trafficUrl", "https://vesmove-ecosistema.onrender.com"))
         applicationId = "com.example.vesmove"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         debug {
-            // Android Studio y el APK incluido usan la misma API local por defecto.
-            // Si se proporciona una URL HTTPS se utiliza también en depuración.
-            val defaultLocal = !providers.gradleProperty("vesmove.trafficUrl").isPresent
-            if (providers.gradleProperty("vesmove.local").orNull?.toBooleanStrict() ?: defaultLocal) {
+            // El modo USB solo se activa con -Pvesmove.local=true.
+            val local = providers.gradleProperty("vesmove.local").orNull?.toBooleanStrict() ?: false
+            manifestPlaceholders["vesmoveLabel"] = if (local) "VesMove local" else "VesMove Online"
+            if (!local) applicationIdSuffix = ".online"
+            if (local) {
                 buildConfigField("String", "TRAFFIC_URL", "\"http://127.0.0.1:8765\"")
             }
         }

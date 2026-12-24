@@ -51,7 +51,7 @@ bash gradlew -Pvesmove.local=true :app:assembleDebug :app:testDebugUnitTest :app
 bash gradlew -Pvesmove.trafficUrl=https://tu-servidor.example :app:assembleDebug
 ```
 
-En Windows usa `gradlew.bat`. El resultado se genera en `app/build/outputs/apk/debug/app-debug.apk`. Usa el primer comando para el APK local y el segundo para un servidor HTTPS que ya tenga esta versión de la API. El APK de depuración no es una versión firmada para distribución en tiendas. En depuración se utiliza el servidor local por defecto si no se indica una URL. La opción local solo se aplica a depuración. Las configuraciones de producción deben usar HTTPS. Para producción configura explícitamente `vesmove.trafficUrl` o actualiza el servicio histórico de Render.
+En Windows usa `gradlew.bat`. El resultado se genera en `app/build/outputs/apk/debug/app-debug.apk`. Usa el primer comando para el APK local y el segundo para un servidor HTTPS que ya tenga esta versión de la API. El APK de depuración no es una versión firmada para distribución en tiendas. En depuración se utiliza el servidor de Render por defecto y la aplicación se llama VesMove Online. Para usar USB, compila con -Pvesmove.local=true. La opción local solo se aplica a depuración. Las configuraciones de producción deben usar HTTPS. Para producción configura explícitamente `vesmove.trafficUrl` o actualiza el servicio histórico de Render.
 
 ## Contrato y pruebas
 

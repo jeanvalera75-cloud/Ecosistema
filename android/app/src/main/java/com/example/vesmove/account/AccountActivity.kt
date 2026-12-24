@@ -129,7 +129,7 @@ class AccountActivity : AppCompatActivity() {
             message("Escribe tu correo y una contraseña de al menos 8 caracteres.")
             return
         }
-        message()
+        message("Conectando con VesMove… Si el servidor estaba en pausa, puede tardar un minuto.")
         busy(true)
         request = lifecycleScope.launch {
             try {

@@ -52,8 +52,8 @@ class LatestRequest {
         private val client = OkHttpClient.Builder()
             .followRedirects(false)
             .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .callTimeout(40, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
+            .callTimeout(105, TimeUnit.SECONDS)
             .build()
 
         fun post(url: String, json: String) = Request.Builder().url(url)

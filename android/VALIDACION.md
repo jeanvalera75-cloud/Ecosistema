@@ -12,7 +12,7 @@ En Windows usa `gradlew.bat`. El APK se genera en `app/build/outputs/apk/debug/a
 
 En la carpeta que contiene ambos proyectos, ejecuta `python iniciar.py --android` con un emulador o teléfono conectado mediante USB. Comprueba `adb reverse --list`. El APK de depuración local usa la dirección `http://127.0.0.1:8765`. Para comprobar el servicio en el navegador, abre esa dirección en la computadora.
 
-Para utilizar el teléfono sin USB, publica primero la API con almacenamiento persistente y HTTPS. El servicio que usaba el proyecto anterior requiere actualizarse para admitir cuentas e historiales. Puedes pasar las siguientes propiedades a Gradle al generar el APK.
+El APK de depuración predeterminado se llama VesMove Online y conecta con https://vesmove-ecosistema.onrender.com. Se instala junto al APK local con el identificador com.example.vesmove.online. Para usar la red local por USB, compila con -Pvesmove.local=true. Puedes pasar las siguientes propiedades a Gradle al generar el APK.
 
 | Propiedad | Uso |
 | --- | --- |

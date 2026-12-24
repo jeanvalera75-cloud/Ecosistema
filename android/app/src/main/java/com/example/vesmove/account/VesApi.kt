@@ -45,8 +45,8 @@ class Journey(val owner: Account, val kind: Kind, val from: Place, val to: Place
 
 class VesApi(private val baseUrl: String = ApiConfig.BASE_URL) {
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
-        .connectTimeout(10, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS).build()
+        .connectTimeout(10, TimeUnit.SECONDS).callTimeout(105, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS).build()
 
     fun request(path: String, account: Account?, body: JSONObject? = null, delete: Boolean = false): Request {
         val builder = Request.Builder().url(baseUrl + path).header("X-VesMove-Client", "android")
