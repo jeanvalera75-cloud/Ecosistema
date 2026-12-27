@@ -1,6 +1,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/simulatorControls" android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:visibility="gone">
+    <LinearLayout style="@style/VmRow">
+        <Button android:id="@+id/fleet" style="@style/VmButton" android:layout_width="0dp" android:layout_weight="1" android:text="Vehículos · 1"/>
+        <Button android:id="@+id/playSpeed" style="@style/VmButton" android:layout_width="0dp" android:layout_weight="1" android:visibility="gone" android:text="Reproducir ×10"/>
+    </LinearLayout>
     <TextView android:id="@+id/txtSimulacion" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:paddingVertical="6dp" android:textSize="13sp" android:text="@string/traffic"
         android:textColor="@color/vm_label"/>

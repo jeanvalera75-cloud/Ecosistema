@@ -71,7 +71,9 @@ class VesApi(private val baseUrl: String = ApiConfig.BASE_URL) {
     fun signIn(email: String, password: String, register: Boolean): Account {
         val credentials = JSONObject().put("email", email.trim()).put("password", password)
         val url = if (register) "/auth/register" else "/auth/login"
-        return Account.parse(JSONObject(fetch(url, null, credentials)))
+        val result=JSONObject(fetch(url, null, credentials))
+        if(result.optBoolean("pending")) throw ApiError(202,result.getString("detail"))
+        return Account.parse(result)
     }
 
     fun history(account: Account, kind: Kind, before: Long? = null): JSONObject {

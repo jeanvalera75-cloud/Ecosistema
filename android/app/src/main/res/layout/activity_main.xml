@@ -47,6 +47,34 @@
                 android:visibility="gone" android:text="@string/start_navigation" app:icon="@drawable/vm_ic_go"/>
             <Button android:id="@+id/btnFinalizarNavegacion" style="@style/VmButton.Action"
                 android:visibility="gone" android:text="@string/stop_navigation" app:backgroundTint="@color/vm_alert"/>
+            <LinearLayout android:id="@+id/mainTabs" android:layout_width="match_parent" android:orientation="horizontal"
+                android:background="@drawable/vm_surface" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+                <Button android:id="@+id/mapTab" style="@style/VmButton" android:text="Mapa"
+                    app:backgroundTint="@color/vm_ink" android:paddingHorizontal="0dp" android:layout_width="0dp"
+                    android:layout_weight="1" android:minHeight="58dp" android:singleLine="true"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="12sp"
+                    app:icon="@drawable/vm_ic_pin" app:iconGravity="textTop" app:iconSize="19dp" app:iconPadding="3dp" android:textSize="11sp"/>
+                <Button android:id="@+id/routeTab" style="@style/VmButton" android:text="Navegación"
+                    app:backgroundTint="@color/vm_ink" android:paddingHorizontal="0dp" android:layout_width="0dp"
+                    android:layout_weight="1" android:minHeight="58dp" android:singleLine="true"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="12sp"
+                    app:icon="@drawable/vm_ic_route" app:iconGravity="textTop" app:iconSize="19dp" app:iconPadding="3dp" android:textSize="11sp"/>
+                <Button android:id="@+id/simOpen" style="@style/VmButton" android:text="Simulador"
+                    app:backgroundTint="@color/vm_ink" android:paddingHorizontal="0dp" android:layout_width="0dp"
+                    android:layout_weight="1" android:minHeight="58dp" android:singleLine="true"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="12sp"
+                    app:icon="@drawable/vm_ic_go" app:iconGravity="textTop" app:iconSize="19dp" app:iconPadding="3dp" android:textSize="11sp"/>
+                <Button android:id="@+id/historyTab" style="@style/VmButton" android:text="Historial"
+                    app:backgroundTint="@color/vm_ink" android:paddingHorizontal="0dp" android:layout_width="0dp"
+                    android:layout_weight="1" android:minHeight="58dp" android:singleLine="true"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="12sp"
+                    app:icon="@drawable/vm_ic_history" app:iconGravity="textTop" app:iconSize="19dp" app:iconPadding="3dp" android:textSize="11sp"/>
+                <Button android:id="@+id/profileTab" style="@style/VmButton" android:text="Perfil"
+                    app:backgroundTint="@color/vm_ink" android:paddingHorizontal="0dp" android:layout_width="0dp"
+                    android:layout_weight="1" android:minHeight="58dp" android:singleLine="true"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="9sp" app:autoSizeMaxTextSize="12sp"
+                    app:icon="@drawable/vm_ic_account" app:iconGravity="textTop" app:iconSize="19dp" app:iconPadding="3dp" android:textSize="11sp"/>
+            </LinearLayout>
         </LinearLayout>
 
         <ScrollView android:id="@+id/planner" android:layout_width="0dp" android:layout_height="wrap_content"
@@ -71,21 +99,8 @@
                             android:textColor="@color/vm_text"/>
                         <ImageButton android:id="@+id/openAccount" style="@style/VmIcon"
                             android:src="@drawable/vm_ic_account" android:contentDescription="@string/account"/>
-                        <Button android:id="@+id/simOpen" style="@style/VmButton" android:layout_width="wrap_content"
-                            android:text="@string/simulator" android:textColor="@color/vm_accent"/>
                         <ImageButton android:id="@+id/collapse" style="@style/VmIcon"
                             android:src="@drawable/vm_ic_up" android:contentDescription="@string/collapse"/>
-                    </LinearLayout>
-                    <LinearLayout android:id="@+id/mainTabs" android:layout_width="match_parent"
-                        android:orientation="horizontal" android:layout_height="wrap_content">
-                        <Button android:id="@+id/mapTab" style="@style/VmButton" android:text="@string/map"
-                            android:layout_width="0dp" android:layout_weight="1" app:icon="@drawable/vm_ic_pin" app:iconGravity="textStart" app:iconSize="17dp" app:iconPadding="4dp" android:textSize="12sp"/>
-                        <Button android:id="@+id/routeTab" style="@style/VmButton" android:text="@string/routes"
-                            android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp"
-                            app:icon="@drawable/vm_ic_route" app:iconGravity="textStart" app:iconSize="17dp" app:iconPadding="4dp" android:textSize="12sp"/>
-                        <Button android:id="@+id/historyTab" style="@style/VmButton" android:text="@string/history"
-                            android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp"
-                            app:icon="@drawable/vm_ic_history" app:iconGravity="textStart" app:iconSize="17dp" app:iconPadding="4dp" android:textSize="12sp"/>
                     </LinearLayout>
                     <include layout="@layout/simulator_controls"/>
                     <LinearLayout android:id="@+id/simPanelRutas" android:orientation="vertical"

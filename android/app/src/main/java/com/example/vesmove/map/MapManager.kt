@@ -137,7 +137,23 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
             }
         }
     }
+    fun fleet(points:List<LatLng>) {
+        val id="vm-fleet"
+        val style=mapa?.style ?: return
+        val features=org.maplibre.geojson.FeatureCollection.fromFeatures(points.map {
+            Feature.fromGeometry(Point.fromLngLat(it.longitude,it.latitude))
+        })
+        val source=style.getSourceAs<GeoJsonSource>(id)
+        if(source!=null)source.setGeoJson(features)
+        else if(points.isNotEmpty()) {
+            style.addImage("vm-fleet-icon",iconoVehiculo(false))
+            style.addSource(GeoJsonSource(id,features))
+            style.addLayer(SymbolLayer(id,id).withProperties(PropertyFactory.iconImage("vm-fleet-icon"),
+               PropertyFactory.iconSize(.65f),PropertyFactory.iconAllowOverlap(true)))
+        }
+    }
     fun quitarVehiculoVirtual() {
+        fleet(emptyList())
         posicionVehiculo = null
         rumboVehiculo = 0f
         mapa?.getStyle { style ->
@@ -229,6 +245,7 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
                 map.setStyle("asset://map/style.json") {
                     if (!destruido) {
                         mapa = map
+                        it.palette(ThemeMap.night(context))
                         labels.bind(map, scope)
                         // CONFIGURACIÓN DE LA BRÚJULA
                         val densidad = context.resources.displayMetrics.density
@@ -368,7 +385,7 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
                 ROUTE_SOURCE_ID
             ).withProperties(
                 PropertyFactory.lineColor(
-                    Color.rgb(64, 233, 228)
+                    if(ThemeMap.night(context)) Color.rgb(64,233,228) else Color.rgb(20,101,219)
                 ),
                 PropertyFactory.lineWidth(6f),
                 PropertyFactory.lineCap(
@@ -472,12 +489,22 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
     }
 
     fun onStart() = mapView.onStart()
+    private val refreshPalette=object:Runnable {
+        override fun run(){
+            if(destruido || pausado)return
+            mapa?.style?.palette(ThemeMap.night(context))
+            labels.invalidate()
+            mapView.postDelayed(this,60000)
+        }
+    }
     fun onResume() {
         pausado = false
         mapView.onResume()
+        refreshPalette.run()
     }
     fun onPause() {
         pausado = true
+        mapView.removeCallbacks(refreshPalette)
         cancelarAnimacionGPS()
         ultimaPosicionGPS?.let { colocarGPS(it) }
         mapView.onPause()

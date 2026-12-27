@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "VesMove",
+  "short_name": "VesMove",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4fafb",
+  "theme_color": "#0e2439",
+  "icons": [
+    { "src": "./vesmove-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./vesmove-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

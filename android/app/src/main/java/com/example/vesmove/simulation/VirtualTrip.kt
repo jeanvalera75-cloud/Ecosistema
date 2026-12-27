@@ -23,10 +23,12 @@ class VirtualTrip {
         handler.removeCallbacksAndMessages(null)
     }
 
-    fun plan(o: LatLng, d: LatLng, signals: JSONArray, callback: (Result<List<TripPlan>>) -> Unit) {
+    fun plan(o: LatLng, d: LatLng, signals: JSONArray, speed: Int?, schedule:SimulationManager.State, callback: (Result<List<TripPlan>>) -> Unit) {
         stop()
         fun point(p: LatLng) = JSONObject().put("lat", p.latitude).put("lon", p.longitude)
         val body = JSONObject().put("origen", point(o)).put("destino", point(d)).put("semaforos", signals)
+        body.put("dia",schedule.dia).put("hora",schedule.hora)
+        if(speed!=null) body.put("velocidad",speed)
         val account = AccountStore.user ?: return callback(Result.failure(ApiError(401, "Inicia sesión")))
         val request = AccountStore.api.request("/simulation/trip",account,body)
         planning = true
@@ -36,7 +38,7 @@ class VirtualTrip {
         }
     }
 
-    fun play(state: Playback, update: (LatLng, List<LatLng>?) -> Unit) {
+    fun play(state: Playback, reverse: Playback? = null, update: (LatLng, List<LatLng>?) -> Unit) {
         stop()
         var previous = SystemClock.elapsedRealtime()
         var nextRefresh = 0L
@@ -44,6 +46,7 @@ class VirtualTrip {
             override fun run() {
                 val now = SystemClock.elapsedRealtime()
                 state.advance(now - previous)
+                reverse?.advance(now - previous)
                 previous = now
                 val (position, i) = state.route.position(state.fraction)
                 val remaining = when {
@@ -56,7 +59,7 @@ class VirtualTrip {
                     }
                 }
                 update(position, remaining)
-                if (!state.done) handler.postDelayed(this, 33)
+                if (!state.done || reverse?.done == false) handler.postDelayed(this, 33)
             }
         }
         handler.post(task)

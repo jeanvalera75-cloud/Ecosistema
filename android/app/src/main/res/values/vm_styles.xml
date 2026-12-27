@@ -61,4 +61,10 @@
         <item name="android:textColorHint">@color/vm_label</item>
         <item name="android:singleLine">true</item>
     </style>
+    <style name="VmButton.Access">
+        <item name="backgroundTint">#255360</item>
+        <item name="strokeColor">#69B7BB</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

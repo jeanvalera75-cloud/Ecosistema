@@ -14,6 +14,7 @@ import org.json.JSONArray
 import kotlin.math.*
 
 class SearchManager(context: Context) {
+    private val sharedClient=okhttp3.OkHttpClient.Builder().followRedirects(false).callTimeout(4,java.util.concurrent.TimeUnit.SECONDS).build()
     private val contexto = context.applicationContext
     private val poiManager = PoiManager(contexto)
     private val ejecutor = Executors.newFixedThreadPool(2)
@@ -104,6 +105,21 @@ class SearchManager(context: Context) {
                         -12.30, -77.02, -12.15, -76.85
                     ).orEmpty()
                 }.getOrNull()
+                val shared=runCatching {
+                    val uri="/places?q="+android.net.Uri.encode(expandida)
+                    val req=com.example.vesmove.account.AccountStore.api.request(uri,null)
+                    val rows=sharedClient.newCall(req).execute().use { JSONArray(it.body?.string()?:"[]") }
+                    List(rows.length()){i->
+                        val row=rows.getJSONObject(i)
+                        1 to SearchResult(row.getString("name"),"Villa El Salvador · VesMove",
+                            LatLng(row.getDouble("lat"),row.getDouble("lon")))
+                    }
+                }.getOrDefault(emptyList())
+                if(shared.isNotEmpty()) {
+                    val index=combinar(shared)
+                    handler.post { if(!cerrado && id==solicitudActual)onSuccess(index) }
+                    return@submit
+                }
                 val consultas = listOf(expandida, consulta).distinct()
                 val respuestas = consultas.map { consultar(it) }
                 val remotos = if (respuestas.all { it == null }) null else respuestas.filterNotNull().flatten()

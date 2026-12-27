@@ -81,7 +81,7 @@ fun Context.chooseSpeed(route: TripPlan, cancel: () -> Unit, start: (Int) -> Uni
     val signals = if (route.events.size == 1) "1 semáforo" else "${route.events.size} semáforos"
     line("$source · $signals en ruta", 14f, R.color.vm_label)
     line("\nVelocidad de reproducción", 16f, R.color.vm_text)
-    val speeds = listOf(1, 5, 10, 60)
+    val speeds = listOf(1, 5, 10, 50, 60, 100)
     val group = android.widget.RadioGroup(this)
     for (speed in speeds) {
         val button = android.widget.RadioButton(this).apply {

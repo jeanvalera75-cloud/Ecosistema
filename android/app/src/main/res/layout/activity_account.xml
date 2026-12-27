@@ -3,28 +3,41 @@
     android:id="@+id/accountScroll" android:layout_width="match_parent" android:layout_height="match_parent"
     android:fillViewport="true" android:background="@color/vm_ink">
     <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout style="@style/VmStack" android:layout_width="0dp" android:layout_margin="16dp"
-            android:padding="18dp" android:background="@drawable/vm_surface"
+        <com.example.vesmove.account.LampCard android:id="@+id/lampCard" style="@style/VmStack" android:layout_width="0dp" android:layout_margin="16dp"
+            android:padding="13dp"
             app:layout_constraintWidth_max="480dp" app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
             <LinearLayout style="@style/VmRow">
                 <TextView style="@style/VmText.Title" android:layout_width="0dp" android:layout_weight="1"
-                    android:text="@string/brand_name" android:drawablePadding="8dp" app:drawableStartCompat="@drawable/vm_logo"/>
+                    android:id="@+id/accessTitle" android:text="Acceso a VesMove" android:textSize="18sp" android:minHeight="84dp" android:gravity="center_vertical"/>
+                <View android:id="@+id/toggleLamp" android:layout_width="48dp" android:layout_height="76dp" android:contentDescription="Cambiar luz de la lámpara"/>
                 <ImageButton android:id="@+id/closeAccount" style="@style/VmIcon"
                     android:contentDescription="@string/close" android:src="@drawable/vm_ic_clear"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/authPanel" style="@style/VmStack" android:visibility="gone">
-                <TextView android:id="@+id/authTitle" style="@style/VmText.Title" android:layout_marginTop="24dp" android:text="@string/login"/>
+                <LinearLayout style="@style/VmRow">
+                    <Button android:id="@+id/authLogin" style="@style/VmButton.Access" android:layout_width="0dp" android:layout_weight="1" android:text="@string/login"/>
+                    <Button android:id="@+id/authChange" style="@style/VmButton.Access" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/register"/>
+                </LinearLayout>
+                <TextView android:id="@+id/authTitle" android:textSize="16sp" style="@style/VmText.Title" android:layout_marginTop="4dp" android:text="@string/login"/>
                 <TextView android:id="@+id/authReason" style="@style/VmText" android:text="@string/login_help"/>
-                <TextView style="@style/VmText" android:text="@string/email" android:labelFor="@id/accountEmail" android:layout_marginTop="18dp"/>
+                <TextView style="@style/VmText" android:text="@string/email" android:labelFor="@id/accountEmail" android:layout_marginTop="4dp"/>
                 <EditText android:id="@+id/accountEmail" style="@style/VmInput" android:inputType="textEmailAddress"
                     android:imeOptions="actionNext" android:autofillHints="emailAddress" android:maxLength="254"/>
                 <TextView style="@style/VmText" android:text="@string/password" android:labelFor="@id/accountPassword"/>
-                <EditText android:id="@+id/accountPassword" style="@style/VmInput" android:inputType="textPassword"
+                <LinearLayout style="@style/VmRow">
+                <EditText android:id="@+id/accountPassword" style="@style/VmInput" android:layout_width="0dp" android:layout_weight="1" android:inputType="textPassword"
                     android:imeOptions="actionDone" android:autofillHints="password" android:saveEnabled="false"
                     android:hint="@string/password_hint" android:maxLength="128"/>
-                <Button android:id="@+id/authSubmit" style="@style/VmButton.Action" android:layout_marginTop="18dp" android:text="@string/login"/>
-                <Button android:id="@+id/authChange" style="@style/VmButton" android:text="@string/create" app:backgroundTint="@android:color/transparent" android:textColor="@color/vm_accent"/>
+                <ImageButton android:id="@+id/showPass" style="@style/VmIcon" android:src="@drawable/design_password_eye" android:contentDescription="Mostrar contraseña"/>
+                </LinearLayout>
+                <EditText android:id="@+id/confirmPass" style="@style/VmInput" android:inputType="textPassword" android:hint="Confirma la contraseña" android:saveEnabled="false" android:maxLength="128" android:visibility="gone"/>
+                <Button android:id="@+id/authSubmit" style="@style/VmButton.Action" android:text="Continuar"/>
+                <Button android:id="@+id/resend" style="@style/VmButton.Access" android:text="Reenviar correo de confirmación"/>
+                <TextView style="@style/VmText" android:gravity="center" android:text="O continúa con"/>
+                <Button android:id="@+id/google" style="@style/VmButton.Access" android:text="Continuar con Google" android:textStyle="bold"/>
+                <Button android:id="@+id/pair" style="@style/VmButton.Access" android:text="Ingresar código del navegador" android:visibility="gone"/>
+                <Button android:id="@+id/recover" style="@style/VmButton.Access" android:text="¿Olvidaste tu contraseña?"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/historyPanel" style="@style/VmStack" android:visibility="gone">
                 <TextView android:id="@+id/identity" style="@style/VmText" android:textColor="@color/vm_accent"/>
@@ -42,7 +55,13 @@
             <ProgressBar android:id="@+id/accountBusy" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:layout_margin="14dp"/>
             <TextView android:id="@+id/accountStatus" style="@style/VmText" android:accessibilityLiveRegion="polite" android:text="@string/loading"/>
             <Button android:id="@+id/retryAccount" style="@style/VmButton" android:visibility="gone" android:text="@string/try_again"/>
+            <LinearLayout android:id="@+id/profile" style="@style/VmStack" android:visibility="gone">
+                <TextView android:id="@+id/profileInfo" style="@style/VmText"/>
+                <TextView style="@style/VmText" android:text="Tema del mapa" android:labelFor="@id/mapMode"/>
+                <Spinner android:id="@+id/mapMode" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <Button android:id="@+id/logoutAll" style="@style/VmButton.Access" android:text="Cerrar sesión en todos los dispositivos"/>
+            </LinearLayout>
             <Button android:id="@+id/logout" style="@style/VmButton" android:visibility="gone" android:textColor="@color/vm_alert" android:text="@string/logout" android:layout_marginTop="8dp"/>
-        </LinearLayout>
+        </com.example.vesmove.account.LampCard>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

@@ -1,0 +1,49 @@
+/* Pantalla de acceso con desplazamiento propio en celular. */
+.pantalla-acceso {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  color: #edf8ff;
+  background: #071426;
+}
+
+/* La pantalla se desliza suavemente al abrirse. */
+.pantalla-acceso[open] .pantalla-acceso-contenido {
+  animation: entrada-acceso 280ms ease-out both;
+}
+
+.pantalla-acceso-barra {
+  padding: 16px;
+}
+
+.pantalla-acceso-barra button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #40748b;
+  border-radius: 10px;
+  color: #edf8ff;
+  background: #0e2439;
+  cursor: pointer;
+}
+
+@keyframes entrada-acceso {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantalla-acceso[open] .pantalla-acceso-contenido {
+    animation: none;
+  }
+}
+.pantalla-acceso { background: #edf7fb; color: #183a51; color-scheme: light; }
+.pantalla-acceso-barra button { background: #fff; color: #17465c; border-color: #aacbd8; }

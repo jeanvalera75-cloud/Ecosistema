@@ -1,5 +1,6 @@
 """Shared identities. Browsers use an HttpOnly cookie and Android an opaque bearer token."""
 import hashlib
+import os
 import secrets
 import sqlite3
 from psycopg.errors import UniqueViolation
@@ -75,7 +76,8 @@ class Account:
     digest: str
 
     def public(self):
-        return {"id": self.id, "email": self.email, "expires": self.expires}
+        role = "admin" if self.id in os.getenv("VESMOVE_ADMIN_IDS","").split(",") else "user"
+        return {"role":role, "id": self.id, "email": self.email, "expires": self.expires}
 
 
 def digest(token):
@@ -143,6 +145,11 @@ def register(body: Credentials, request: Request, response: Response):
     password = body.password.get_secret_value()
     if not password.strip():
         raise HTTPException(422, "La contraseña no puede contener solo espacios.")
+    from server import identity
+    if identity.config():
+        return identity.password(body, request, response, registering=True)
+    if os.getenv("VESMOVE_REQUIRE_POSTGRES") == "1" and isinstance(request.app.state.db,Postgres):
+        raise HTTPException(503,"El registro necesita verificación por correo. Inténtalo más tarde.")
     row = (str(uuid.uuid4()), body.email.casefold())
     encoded = hasher.hash(password)
     with database(request.app.state.db) as db:
@@ -159,12 +166,19 @@ def login(body: Credentials, request: Request, response: Response):
     with database(request.app.state.db) as db:
         row = db.execute("SELECT id,email,password_hash FROM accounts WHERE email=?",
                          (body.email.casefold(),)).fetchone()
-        try:
-            hasher.verify(row[2] if row else dummy_hash, body.password.get_secret_value())
-        except VerificationError:
-            raise HTTPException(401, "Correo o contraseña incorrectos.") from None
-        if not row:
-            raise HTTPException(401, "Correo o contraseña incorrectos.")
+    from server import identity
+    if (not row or row[2].startswith("external:")) and identity.config():
+        return identity.password(body,request,response)
+    try:
+        hasher.verify(row[2] if row and row[2].startswith("$argon2") else dummy_hash,
+                      body.password.get_secret_value())
+    except VerificationError:
+        if row and identity.config():
+            return identity.password(body,request,response)
+        raise HTTPException(401,"Correo o contraseña incorrectos.") from None
+    with database(request.app.state.db) as db:
+        if not row or not db.execute("SELECT 1 FROM accounts WHERE id=? AND password_hash=?", (row[0],row[2])).fetchone():
+            raise HTTPException(401,"Vuelve a iniciar sesión.")
         return start_session(db, row[:2], request, response)
 
 

@@ -1,0 +1,962 @@
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+.vesmove,
+.vesmove * {
+  box-sizing: border-box;
+}
+
+.vesmove {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  height: 100dvh;
+  background: #fff;
+  color: #15233b;
+  font-family: system-ui, sans-serif;
+}
+
+/* Panel lateral y campo de búsqueda. */
+.vesmove-panel {
+  padding: 28px 24px;
+  overflow: auto;
+  border-right: 1px solid #e2e8f0;
+}
+
+.vesmove-header {
+  margin-bottom: 28px;
+}
+
+.vesmove-header h1 {
+  margin: 0;
+  color: #173b75;
+  font: 750 1.75rem/1.15 system-ui, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.vesmove-header p {
+  margin: 5px 0 0;
+  color: #52637c;
+}
+
+.vesmove-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.vesmove-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.vesmove-search input,
+.vesmove-search button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.vesmove-search input {
+  min-width: 0;
+  border: 1px solid #b7c5d8;
+  background: #fff;
+  color: inherit;
+}
+
+.vesmove-search button {
+  border: 0;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.vesmove-search button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Sugerencias y mensajes. */
+.vesmove-status,
+.vesmove-aviso {
+  margin: 12px 0;
+  font-size: 0.875rem;
+}
+
+.vesmove-status {
+  color: #52637c;
+}
+
+.vesmove-status:empty {
+  display: none;
+}
+
+.vesmove-aviso {
+  color: #9a3412;
+}
+
+.vesmove-results {
+  display: grid;
+  gap: 6px;
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+
+.vesmove-results button {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.vesmove-results button:hover {
+  background: #eff6ff;
+}
+
+.vesmove-results span {
+  color: #52637c;
+  font-size: 0.8rem;
+}
+
+.vesmove-panel :focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Área del mapa. */
+.vesmove-map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.vesmove-map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* En celular, el buscador se coloca encima del mapa. */
+@media (max-width: 700px) {
+  .vesmove {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .vesmove-panel {
+    max-height: 45dvh;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .vesmove-header {
+    margin-bottom: 14px;
+  }
+
+  .vesmove-results {
+    max-height: 9rem;
+  }
+}
+/* Botón para volver a la vista principal. */
+.vesmove-home {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e40af;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.vesmove-home:hover:enabled {
+  background: #dbeafe;
+}
+
+.vesmove-home:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* Carcasa y poste del semáforo. */
+.vesmove-semaforo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 18px;
+  padding: 3px;
+  border: 1px solid #020617;
+  border-radius: 5px;
+  background: #1e293b;
+  box-shadow: 0 2px 4px #0f172a66;
+}
+
+.vesmove-semaforo::after {
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  width: 3px;
+  height: 9px;
+  border-radius: 0 0 2px 2px;
+  background: #334155;
+  content: '';
+}
+
+.vesmove-semaforo .luz {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #475569;
+}
+
+.vesmove-semaforo .roja.activa {
+  background: #ff3b30;
+  box-shadow: 0 0 4px #ff3b30;
+}
+
+.vesmove-semaforo .verde.activa {
+  background: #34d058;
+  box-shadow: 0 0 4px #34d058;
+}
+/* Vehículo visto desde arriba. */
+.vesmove-carro {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 14px;
+  border: 1px solid #102855;
+  border-radius: 5px 8px 8px 5px;
+  background: #2875ed;
+  box-shadow: 0 1px 3px #0f172a66;
+}
+
+.vesmove-carro::before {
+  position: absolute;
+  inset: 3px 5px 3px 8px;
+  border-radius: 2px;
+  background: #bfe3ff;
+  content: '';
+}
+
+.vesmove-carro::after {
+  position: absolute;
+  top: -2px;
+  left: 4px;
+  width: 4px;
+  height: 3px;
+  border-radius: 1px;
+  background: #172033;
+  box-shadow: 11px 0 #172033, 0 13px #172033, 11px 13px #172033;
+  content: '';
+}
+/* Escritorio: mapa a pantalla completa y buscador flotante. */
+.vesmove {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: 100dvh;
+  overflow: hidden;
+  color: #10233f;
+}
+
+.vesmove-map {
+  position: absolute;
+  inset: 0;
+}
+
+.vesmove-panel {
+  position: absolute;
+  z-index: 1100;
+  top: 20px;
+  left: 20px;
+  width: min(360px, calc(100% - 40px));
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 40px #0f172a26;
+}
+
+.vesmove-header {
+  margin-bottom: 18px;
+}
+
+.vesmove-header h1 {
+  font-size: 1.65rem;
+  color: #123878;
+}
+
+.vesmove-header p {
+  font-size: 0.9rem;
+  color: #52637c;
+}
+
+.vesmove-search input,
+.vesmove-search button,
+.vesmove-home {
+  border-radius: 12px;
+}
+
+/* Celular: buscador arriba y mapa en el espacio restante. */
+@media (max-width: 700px) {
+  .vesmove {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .vesmove-panel {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-height: 45dvh;
+    padding: 16px;
+    border-radius: 0;
+    box-shadow: 0 4px 14px #0f172a1a;
+  }
+
+  .vesmove-map {
+    position: relative;
+    inset: auto;
+    min-height: 0;
+  }
+
+  .vesmove-search input {
+    font-size: 16px;
+  }
+}
+/* Buscador y botón de regreso. */
+.vesmove .vesmove-search button {
+  background: #0e7490;
+  color: #fff;
+}
+
+.vesmove .vesmove-search button:hover:enabled {
+  background: #155e75;
+}
+
+.vesmove .vesmove-home {
+  border-color: #b8e5ec;
+  background: #ecfeff;
+  color: #155e75;
+}
+
+/* Controles de simulación. */
+.vesmove-simulacion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #dce7ee;
+  border-radius: 14px;
+  background: #f8fbfd;
+}
+
+.vesmove-simulacion h2,
+.vesmove-simulacion p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.vesmove-simulacion h2 {
+  color: #061831;
+  font-size: 1rem;
+}
+
+.vesmove-simulacion p {
+  color: #52637c;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.vesmove-simulacion button {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #ccdce7;
+  border-radius: 10px;
+  background: #fff;
+  color: #173452;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.vesmove-simulacion button:hover:enabled {
+  background: #eaf5fa;
+}
+
+.vesmove-simulacion button:first-of-type {
+  grid-column: 1 / -1;
+  border-color: #10e1d4;
+  background: #10e1d4;
+  color: #061831;
+}
+
+.vesmove-simulacion button:first-of-type:hover:enabled {
+  background: #67f5ec;
+}
+
+.vesmove-simulacion button:last-of-type {
+  border-color: #f0c8c8;
+  background: #fff4f4;
+  color: #991b1b;
+}
+
+.vesmove-simulacion button:last-of-type:hover:enabled {
+  background: #ffe5e5;
+}
+
+.vesmove-simulacion button:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 2px;
+}
+
+.vesmove-simulacion button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* El panel y Leaflet comparten exactamente la segunda fila. */
+.vesmove-sitio:has(> #mapa:not(.vesmove-mapa-fuera)) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+#mapa .vesmove {
+  display: grid;
+  height: calc(100dvh - var(--alto-barra));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+}
+
+.vesmove-barra-mapa {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#mapa .vesmove-panel {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #58dbd6 #132941;
+  overflow-wrap: anywhere;
+}
+
+#mapa .vesmove-panel[hidden] { display: none; }
+
+#mapa .vesmove-map {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+#mapa .vesmove-map-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+
+.vm-acciones-mapa {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vm-acciones-mapa :is(.vm-rutas-lanzador, .vesmove-whatsapp) {
+  position: static;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 21px;
+  box-shadow: none;
+  text-decoration: none;
+}
+.vm-acciones-mapa .vm-rutas-lanzador { order: -1; }
+
+#mapa :is(.vm-rutas-panel, .vm-rutas-guia) {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+#mapa .vm-rutas-panel header { top: -10px; padding-block: 3px; }
+#mapa .vm-rutas-panel h2 { font-size: 1rem; }
+#mapa .vm-rutas-panel .vm-rutas-hora { margin-block: 5px; gap: 4px; font-size: 13px; }
+#mapa .vm-rutas-panel button { min-width: 0; }
+#mapa .vm-rutas-panel header button { min-width: 40px; }
+#mapa .vm-rutas-panel :is(input, select) { font-size: 16px; }
+#mapa .vm-rutas-historial { max-height: 16dvh; margin: 3px 0; }
+#mapa .vm-rutas-historial p { padding: 5px 8px; margin: 3px 0; }
+#mapa .vm-rutas-manual { gap: 6px; }
+#mapa .vm-rutas-panel :is(.vm-rutas-manual, .vm-rutas-opciones) { grid-template-columns: minmax(0, 1fr); }
+#mapa .vm-rutas-panel .vm-rutas-opciones { margin-top: 8px; }
+
+@media (min-width: 701px), (min-width: 520px) and (orientation: landscape) {
+  #mapa .vesmove:has(> :is(.vesmove-panel:not([hidden]), .vm-rutas-panel, .vm-rutas-guia)) {
+    grid-template-columns: clamp(268px, 26vw, 370px) minmax(0, 1fr);
+  }
+  #mapa .vesmove > :is(.vesmove-panel, .vm-rutas-panel, .vm-rutas-guia) { grid-area: 2 / 1; }
+  #mapa .vesmove-map { grid-area: 2 / -2 / 3 / -1; }
+}
+
+@media (max-width: 900px) {
+  .vesmove-sitio:has(> #mapa:not(.vesmove-mapa-fuera)) { --alto-barra: 60px; }
+  #mapa .vesmove { padding: 6px; gap: 6px; }
+  #mapa .vesmove-panel {
+    padding: 10px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.35;
+    scrollbar-gutter: auto;
+    scrollbar-width: thin;
+  }
+  #mapa .vesmove-header { display: none; }
+  #mapa .vesmove-panel button { min-height: 40px; padding-inline: 8px; }
+  #mapa .vesmove-panel :is(input, select) { min-width: 0; font-size: 16px; }
+  #mapa .vesmove-panel :is(.vesmove-horarios, .vesmove-simulacion) { padding: 8px; }
+  #mapa .vesmove-herramientas-completo { display: none; }
+  #mapa .vesmove-controles-mapa { top: 6px; right: 6px; gap: 4px; }
+  #mapa .vesmove-controles-mapa button { min-height: 38px; min-width: 38px; }
+  #mapa .vesmove-barra-mapa, .vm-acciones-mapa { gap: 5px; }
+  #mapa .vesmove-barra-mapa > button { min-height: 40px; font-size: 14px; }
+  .vm-acciones-mapa :is(.vm-rutas-lanzador, .vesmove-whatsapp) { width: 40px; height: 40px; }
+}
+
+@media (max-width: 700px) and (orientation: portrait), (max-width: 519px) {
+  #mapa .vesmove:has(> :is(.vesmove-panel:not([hidden]), .vm-rutas-panel, .vm-rutas-guia)) {
+    grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr);
+  }
+  #mapa .vesmove-map { grid-area: 2 / 1; }
+  #mapa .vesmove > :is(.vesmove-panel, .vm-rutas-panel, .vm-rutas-guia) { grid-area: 3 / 1; }
+  #mapa .vm-rutas-historial { max-height: 10dvh; }
+  #mapa .vesmove:has(> .vm-rutas-guia) {
+    grid-template-rows: auto minmax(0, 1fr) min(24dvh, 152px);
+  }
+}
+@media (max-width: 355px) {
+  #mapa .vesmove-barra-mapa > button { padding-inline: 5px; font-size: 13px; gap: 4px; }
+}
+@media (max-height: 480px) {
+  #mapa .vesmove-controles-mapa { grid-template-columns: repeat(2, 1fr); }
+  #mapa .vesmove-barra-mapa > button { min-height: 36px; }
+}
+
+
+
+.vesmove-aviso-acceso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #afd8db;
+  border-radius: 0.875rem;
+  background: #e9f8f8;
+  color: #12364a;
+}
+
+.vesmove-aviso-acceso p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.vesmove-aviso-acceso button {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #00636a;
+  border-radius: 0.625rem;
+  background: #00636a;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vesmove-aviso-acceso button:last-child {
+  background: #fff;
+  color: #00636a;
+}
+
+.vesmove-aviso-acceso button:focus-visible {
+  outline: 2px solid #12364a;
+  outline-offset: 2px;
+}
+
+#mapa.vesmove-mapa-seccion, #mapa .vesmove {
+  background: #080f1e;
+}
+
+#mapa .vesmove-herramientas-boton,
+#mapa .vesmove-panel {
+  color: #e8f5ff;
+  background: #0e1c31;
+  border: 1px solid #304e69;
+  box-shadow: none;
+  color-scheme: dark;
+}
+
+#mapa .vesmove-panel :is(h1, h2, h3, p, label) { color: inherit; }
+#mapa .vesmove-panel :is(input, select, button) {
+  color: #ecf9ff;
+  background: #132941;
+  border-color: #35546f;
+}
+
+#mapa .vesmove-panel button:not(:disabled):hover { background: #1d4560; }
+
+#mapa .vesmove-panel :is(.vesmove-search > button, .vesmove-horarios > button) {
+  color: #06242e;
+  background: #56e5e3;
+  border-color: #56e5e3;
+}
+
+#mapa .vesmove-panel :is(.vesmove-search > button, .vesmove-horarios > button):not(:disabled):hover {
+  background: #81f4ee;
+}
+
+#mapa .vesmove-panel :is(.vesmove-results, .vesmove-aviso-acceso, .vesmove-horarios, .vesmove-simulacion) {
+  color: #e8f5ff;
+  background: #102137;
+  border-color: #345069;
+}
+
+.vesmove-controles-mapa {
+  position: absolute;
+  z-index: 600;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.vesmove-controles-mapa button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #315572;
+  border-radius: 13px;
+  background: #12253b;
+  color: #72eee9;
+  box-shadow: 0 4px 12px #07121b40;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vesmove-controles-mapa button:hover:not(:disabled) { background: #193d56; }
+.vesmove-controles-mapa button:disabled { opacity: 0.7; }
+.vesmove-controles-mapa .vesmove-control-norte { border-radius: 50%; background: #174356; font-size: 0.82rem; }
+.vesmove-control-aviso {
+  position: absolute;
+  z-index: 600;
+  top: 12px;
+  right: 66px;
+  max-width: min(290px, calc(100% - 78px));
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #132941;
+  color: #fff3df;
+}
+
+.vm-velocidad {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-size: .86rem;
+}
+.vm-lectura {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  aspect-ratio: 1;
+  background: radial-gradient(circle closest-side, #0c1a2b 85%, transparent 87%),
+    conic-gradient(#57eee2 var(--avance), #30475e 0);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.vm-lectura strong { font-size: 1.45rem; line-height: 1.1; }
+.vm-velocidad b { display: block; color: #79f2e8; }
+#mapa .vm-velocidad input { accent-color: #53e5de; padding: 0; margin: 0; min-height: 0; }
+#mapa .vm-velocidad input[type=range] { width: 100%; height: 26px; cursor: pointer; }
+#mapa .vm-velocidad input[type=checkbox] { width: 17px; height: 17px; }
+#mapa .vm-automatico { display: flex; gap: 6px; align-items: center; }
+.vm-llegada {
+  position: absolute;
+  z-index: 610;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 80px);
+  background: #092534;
+  color: #86fff0;
+  border: 1px solid #53e5de;
+  border-radius: 14px;
+  padding-left: 12px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.vm-llegada button { color: inherit; background: transparent; border: none; font-size: 22px; padding: 9px 13px; cursor: pointer; }
+.vm-ubicacion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#mapa .vm-ubicacion button { font-size: .85rem; padding: 6px; line-height: 1.25; min-height: 42px; }
+.leaflet-container.vm-marcar-origen { cursor: crosshair; }
+.vm-punto-origen {
+  background: #1676ef;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 0 9px #1676ef33, 0 2px 6px #081c39aa;
+}
+
+#mapa .vesmove-panel :is(.vesmove-simulacion h2,.vesmove-simulacion p,.vesmove-horarios p) {color:#e4f2ff;line-height:1.45}
+#mapa .vesmove-panel :is(.vesmove-horarios,.vesmove-simulacion) {border-radius:18px;padding:12px}
+#mapa .vesmove-panel select {border:1px solid #50718c; background:#09192b;color:#f0faff;border-radius:10px;padding:6px 10px;min-height:44px;font:inherit}
+.vm-leyenda {display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.84rem}
+.vm-leyenda span {display:inline-flex;align-items:center;gap:5px}
+.vm-leyenda i {width:13px;height:13px;border:1px solid #ffffff99;border-radius:50%}
+.vm-ritmo {display:grid;grid-template-columns:1fr auto;align-items:center;grid-column:1/-1;gap:6px;padding:10px;background:#07182a;border-radius:12px}
+.vm-ritmo label,.vm-ritmo b {font-weight:700;color:#79f2e8}
+.vm-ritmo :is(span,small) {grid-column:1/-1;line-height:1.4;font-size:.85rem;color:#d0e1f6}
+.vm-ritmo span {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#mapa .vesmove-simulacion button.vm-marcha {background:#65edda;color:#042c34;border-color:transparent}
+#mapa .vesmove-simulacion button.vm-marcha:hover {background:#a2fff3}
+#mapa .vesmove-simulacion button:disabled {opacity:.65}
+#mapa .vm-automatico {min-height:38px;cursor:pointer}
+#mapa .vesmove-panel input[type=search] {font-size:16px}
+#mapa .vesmove-panel {scrollbar-color:#5f829c #102137;scroll-padding:12px}
+
+.vesmove-semaforo .luz.amarilla.activa{background:#ffe642;box-shadow:0 0 8px #ffdb25}
+.vm-fase{display:grid;gap:4px;font-size:14px;margin:10px 0}
+.vm-fase input{width:100%;accent-color:#068473}

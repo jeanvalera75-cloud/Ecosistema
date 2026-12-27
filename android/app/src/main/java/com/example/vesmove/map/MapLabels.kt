@@ -70,6 +70,7 @@ class MapLabels(context: Context, attrs: AttributeSet) : View(context, attrs) {
         val bounds = projection.visibleRegion.latLngBounds
         drawn.clear()
 
+        val night=ThemeMap.night(context)
         fun draw(label: Label) {
             if (label.name in drawn || !bounds.contains(label.point)) return
             val point = projection.toScreenLocation(label.point)
@@ -97,10 +98,15 @@ class MapLabels(context: Context, attrs: AttributeSet) : View(context, attrs) {
             val baseline = y - (ink.descent() + ink.ascent()) * .5f
             canvas.withRotation(angle, x, y) {
                 ink.style = Paint.Style.STROKE
-                ink.color = Color.rgb(9, 25, 41)
+                ink.color = if(night) Color.rgb(9, 25, 41) else Color.WHITE
                 canvas.drawText(name, x, baseline, ink)
                 ink.style = Paint.Style.FILL
-                ink.color = when (label.kind) {
+                ink.color = if(!night) when(label.kind){
+                    "park" -> Color.rgb(19,111,86)
+                    "hospital" -> Color.rgb(163,46,60)
+                    "pin" -> Color.rgb(0,80,96)
+                    else -> Color.rgb(49,68,86)
+                } else when (label.kind) {
                     "pin" -> Color.WHITE
                     "avenue" -> Color.rgb(213, 230, 249)
                     "street" -> Color.rgb(152, 181, 211)

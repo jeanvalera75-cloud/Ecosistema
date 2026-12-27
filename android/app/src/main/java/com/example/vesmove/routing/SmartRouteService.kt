@@ -22,6 +22,7 @@ class SmartRouteService : RouteService {
             LatLng(p.getDouble(1), p.getDouble(0))
         }
         check(puntos.size >= 2) { "Geometría inválida" }
-        return RouteData(puntos, ruta.getDouble("distancia_m"), ruta.getDouble("tiempo_estimado_s"))
+        return RouteData(puntos, ruta.getDouble("distancia_m"), ruta.getDouble("tiempo_estimado_s"),
+            if (json.optString("fuente_trafico")=="mapbox") "Mapbox · tráfico actual" else "OSRM · estimación por horario")
     }
 }

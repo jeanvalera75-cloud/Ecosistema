@@ -1,0 +1,550 @@
+/* Navegación y colores de la portada. */
+.vesmove-sitio {
+  --marino: #061831;
+  --turquesa: #10e1d4;
+  --alto-barra: 72px;
+  background: var(--marino);
+  color: #f6f8ff;
+  font-family: system-ui, sans-serif;
+}
+
+.vesmove-sitio :is(#inicio, #mapa, #proyecto) {
+  scroll-margin-top: var(--alto-barra);
+}
+
+.vesmove-barra {
+  position: sticky;
+  z-index: 1200;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  height: var(--alto-barra);
+  padding: 0 clamp(16px, 4vw, 64px);
+  border-bottom: 1px solid #18cfc555;
+  background: var(--marino);
+}
+
+.vesmove-barra a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.vesmove-marca {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+}
+
+.vesmove-marca > span:last-child {
+  color: var(--turquesa);
+}
+
+.vesmove-marca-icono {
+  width: 6px;
+  height: 20px;
+  margin-right: 23px;
+  background: #027d9a;
+  box-shadow: 8px 0 #04a9bc, 16px 0 var(--turquesa);
+  transform: skew(-23deg);
+}
+
+.vesmove-barra nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 40px);
+  font-size: 0.95rem;
+}
+
+.vesmove-barra nav a:hover,
+.vesmove-barra nav a:focus-visible {
+  color: var(--turquesa);
+}
+
+/* Texto e imagen aérea con el corte diagonal de la maqueta. */
+.vesmove-portada {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  align-items: center;
+  min-height: calc(100dvh - var(--alto-barra));
+  background: radial-gradient(ellipse at 15% 72%, #10294e, var(--marino) 72%);
+}
+
+.vesmove-intro {
+  padding: clamp(28px, 5vw, 80px);
+}
+
+.vesmove-intro::before {
+  display: block;
+  width: 76px;
+  height: 4px;
+  margin-bottom: 24px;
+  background: var(--turquesa);
+  content: '';
+}
+
+.vesmove-intro h1 {
+  margin: 0;
+  color: #f6f8ff;
+  font-size: clamp(2.35rem, 4.4vw, 5rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.vesmove-intro p {
+  max-width: 36ch;
+  margin: 24px 0 30px;
+  color: #cdd8ec;
+  font-size: clamp(1rem, 1.75vw, 1.45rem);
+}
+
+.vesmove-abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  background: var(--color-red);
+  color: var(--marino);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.vesmove-abrir:hover {
+  background: #67f5ec;
+  color: var(--marino);
+}
+
+.vesmove-foto {
+  position: relative;
+  align-self: stretch;
+  overflow: hidden;
+  min-height: 420px;
+  margin: 20px 0;
+  border-radius: 36px 0 0 36px;
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.vesmove-foto img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 67% center;
+}
+
+.vesmove-foto figcaption {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #061831cc;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+/* Deja espacio para la barra superior al abrir el mapa. */
+.vesmove-mapa-seccion .vesmove {
+  height: calc(100dvh - var(--alto-barra));
+}
+
+.vesmove-mapa-seccion .vesmove-panel {
+  max-height: calc(100dvh - var(--alto-barra) - 40px);
+}
+
+.vesmove-proyecto {
+  padding: 52px clamp(24px, 7vw, 112px);
+}
+
+.vesmove-proyecto h2 {
+  margin: 0 0 12px;
+  color: #f6f8ff;
+}
+
+.vesmove-proyecto p {
+  max-width: 65ch;
+  color: #cdd8ec;
+  line-height: 1.65;
+}
+
+.vesmove-proyecto a {
+  color: var(--turquesa);
+}
+
+@media (max-width: 700px) {
+  .vesmove-barra nav {
+    font-size: 0.78rem;
+  }
+
+  .vesmove-marca-icono {
+    display: none;
+  }
+
+  .vesmove-portada {
+    grid-template-columns: 1fr;
+  }
+
+  .vesmove-foto {
+    min-height: 280px;
+    margin: 0 16px 16px;
+    border-radius: 18px;
+    clip-path: none;
+  }
+
+  .vesmove-mapa-seccion .vesmove-panel {
+    max-height: 42dvh;
+  }
+}
+.vesmove-globo {
+  position: relative;
+  align-self: stretch;
+  min-height: 460px;
+  margin: 20px 20px 20px 0;
+  overflow: hidden;
+  border: 1px solid #18cfc555;
+  border-radius: 24px;
+  background: #030b1c;
+}
+
+.vesmove-globo-mapa {
+  position: absolute;
+  inset: 0;
+}
+
+.vesmove-globo-aviso {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #061831;
+  color: #fff;
+}
+
+@media (max-width: 700px) {
+  .vesmove-globo {
+    min-height: 340px;
+    margin: 0 16px 16px;
+  }
+}
+
+.vesmove-mapa-seccion .vesmove {
+  height: min(72dvh, 680px);
+}
+
+.vesmove-mundo-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background: #030b1c;
+}
+
+.vesmove-mundo-panel .vesmove-globo {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 700px) {
+  .vesmove-mapa-seccion .vesmove {
+    height: calc(100dvh - var(--alto-barra));
+  }
+}
+/* Deja espacio entre la página y los bordes de la pantalla. */
+.vesmove-sitio {
+  box-sizing: border-box;
+  width: auto;
+  margin: 20px;
+  border: 1px solid #365673;
+  border-radius: 18px;
+  overflow: clip;
+}
+
+/* Reduce el margen en celular para aprovechar el ancho. */
+@media (max-width: 600px) {
+  .vesmove-sitio {
+    margin: 8px;
+    border-radius: 12px;
+  }
+}
+/* Mantiene el menú junto a la navegación en computadora. */
+.vesmove-nav,
+.vesmove-nav-escritorio {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vesmove-menu {
+  position: relative;
+}
+
+.vesmove-menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  color: #edf8ff;
+  background: #0e2439;
+  border: 1px solid #40748b;
+  border-radius: 10px;
+}
+
+.vesmove-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.vesmove-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  display: grid;
+  gap: 4px;
+  width: min(240px, 75vw);
+  padding: 8px;
+  background: #0e2439;
+  border: 1px solid #40748b;
+  border-radius: 12px;
+}
+
+.vesmove-menu-panel a {
+  display: block;
+  padding: 10px;
+  color: #edf8ff;
+}
+
+.vesmove-menu-movil {
+  display: none;
+}
+
+/* Muestra el formulario al navegar a #acceso. */
+.vesmove-acceso-pantalla:not(:has(:target)) {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .vesmove-nav-escritorio {
+    display: none;
+  }
+
+  .vesmove-menu-movil {
+    display: grid;
+  }
+}
+/* aqui */
+.vesmove-acceso-pantalla:not(:has(:target, [data-acceso-activo="true"])) {
+  display: none;
+}
+
+.vesmove-proyecto-bloque {
+  margin-top: clamp(2rem, 6vw, 4rem);
+}
+
+.vesmove-proyecto-bloque figure {
+  margin: 1.5rem 0 0;
+}
+
+.vesmove-proyecto-bloque img {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  border-radius: 16px;
+}
+
+.vesmove-proyecto-bloque figcaption {
+  margin-top: .65rem;
+  font-size: .9rem;
+}
+
+/* icon portada redes */
+/* Imágenes de Nosotros. */
+.vesmove-proyecto figure {
+  max-width: 960px;
+  margin: 24px auto 0;
+}
+
+.vesmove-proyecto figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  transition: transform 250ms ease;
+}
+
+.vesmove-proyecto figcaption {
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+@media (hover: hover) {
+  .vesmove-proyecto figure:hover img {
+    transform: scale(1.015);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .vesmove-proyecto figure img {
+    animation: vesmove-revelar linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+
+  @keyframes vesmove-revelar {
+    from { opacity: 0.7; filter: blur(5px); translate: 0 16px; }
+    to { opacity: 1; filter: blur(0); translate: 0 0; }
+  }
+}
+
+/* Pie y enlaces sociales. */
+.vesmove-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 24px clamp(16px, 5vw, 56px) 88px;
+  border-top: 1px solid #365673;
+  background: #071426;
+  color: #edf8ff;
+}
+
+.vesmove-pie-marca {
+  color: #65dcd3;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vesmove-pie nav {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.vesmove-red,
+.vesmove-whatsapp {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #365673;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 20px;
+  transition: background-color 180ms, transform 180ms;
+}
+
+.vesmove-red-facebook { --color-red: #1454ad; }
+.vesmove-red-instagram { --color-red: #a72568; }
+.vesmove-red-tiktok { --color-red: #087778; }
+
+.vesmove-red:is(:hover, :focus-visible, :active) {
+  background: var(--color-red);
+  transform: translateY(-2px);
+}
+
+.vesmove-whatsapp {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 1200;
+  width: 52px;
+  height: 52px;
+  background: #12804c;
+  font-size: 26px;
+  box-shadow: 0 6px 20px #0005;
+}
+
+.vesmove-whatsapp:is(:hover, :focus-visible, :active) {
+  background: #0a693b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vesmove-proyecto figure img,
+  .vesmove-red,
+  .vesmove-whatsapp {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
+/* botones de inico de seccion */
+.vesmove-menu-acceso {
+  display: grid;
+  gap: 8px;
+}
+
+.vesmove-menu-acceso button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #40748b;
+  border-radius: 10px;
+  background: #0e2439;
+  color: #edf8ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vesmove-menu-acceso button:last-child {
+  border-color: #65dcd3;
+  background: #65dcd3;
+  color: #061926;
+  font-weight: 700;
+}
+/* Portada clara y acciones con contraste. */
+.vesmove-sitio {
+  --marino: #163b55;
+  --turquesa: #006e73;
+  background: #f4fafb;
+  color: #16354c;
+  color-scheme: light;
+}
+.vesmove-barra {
+  background: #f8fcfd;
+  color: #16354c;
+  border-color: #cce4eb;
+}
+.vesmove-portada { background: radial-gradient(ellipse at 78% 42%, #bee7f1, #f4fafb 68%); }
+.vesmove-intro h1 { color: #193e58; }
+.vesmove-intro p, .vesmove-proyecto p { color: #395c72; }
+.vesmove-abrir, .vesmove-proyecto a.vesmove-abrir, .vesmove-acceso-portada {
+  background: #006b70;
+  color: #fff;
+  border: 1px solid #006b70;
+  font: inherit;
+  font-weight: 750;
+}
+.vesmove-abrir:hover, .vesmove-proyecto a.vesmove-abrir:hover { background: #00575c; color: #fff; }
+.vesmove-acceso-portada {
+  margin: 8px 0 0 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #f5fcfd;
+  color: #00616a;
+  cursor: pointer;
+}
+.vesmove-proyecto { background: #f4fafb; }
+.vesmove-proyecto figcaption { color: #34566c; }
+.vesmove-proyecto-bloque { border-top: 1px solid #c7e1e8; padding-block: 24px; }
+.vesmove-pie { color: #e6f5fb; }
+@media (prefers-reduced-motion: no-preference) {
+  .vesmove-intro > * { animation: vm-portada-entrada 620ms ease-out both; }
+  .vesmove-intro > p { animation-delay: 80ms; }
+  .vesmove-intro > :is(a, button) { animation-delay: 150ms; }
+  .vesmove-globo { animation: vm-portada-entrada 760ms ease-out both; }
+}
+@keyframes vm-portada-entrada {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.vesmove-proyecto h2 { color: #193e58; }
+.vesmove-pie { background: #16435a; }

@@ -1,0 +1,40 @@
+.vesmove-horarios {
+  margin-block: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #c7dde3;
+  border-radius: 0.875rem;
+  background: #eff9fa;
+  color: #12364a;
+}
+
+.vesmove-horarios button,
+.vesmove-horarios select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #93bac4;
+  border-radius: 0.625rem;
+  font: inherit;
+}
+
+.vesmove-horarios button {
+  background: #00636a;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vesmove-horarios label {
+  display: block;
+  margin-block: 0.75rem 0.25rem;
+  font-weight: 600;
+}
+
+.vesmove-horarios select {
+  background: #fff;
+  color: inherit;
+}
+
+.vesmove-horarios p {
+  margin-block: 0.625rem 0.25rem;
+}

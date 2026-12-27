@@ -44,14 +44,16 @@ class RoutingEngine:
                         # Expected wait for uniform arrivals, not a real countdown.
                         w=(cycle.red+cycle.yellow)**2/(2*cycle.period)
                         wait+=w; configured+=1
-        return {'distancia_m':distance,'tiempo_base_s':base,'demora_trafico_s':round(extra,2),'demora_semaforos_s':round(wait,2),'tiempo_estimado_s':None if stopped else round(base+extra+wait,2),'cobertura_grafo_pct':round(min(100,100*matched/distance),1) if distance else 0,'cobertura_trafico_pct':round(min(100,100*observed/distance),1) if distance else 0,'semaforos_estimados':configured,'semaforos_sin_ciclo':unknown_signals,'geometria':route['geometry']}
+        steps = [{key: step[key] for key in ('name','distance','duration','maneuver','geometry') if key in step}
+                 for leg in route['legs'] for step in leg.get('steps', [])]
+        return {'pasos':steps,'distancia_m':distance,'tiempo_base_s':base,'demora_trafico_s':round(extra,2),'demora_semaforos_s':round(wait,2),'tiempo_estimado_s':None if stopped else round(base+extra+wait,2),'cobertura_grafo_pct':round(min(100,100*matched/distance),1) if distance else 0,'cobertura_trafico_pct':round(min(100,100*observed/distance),1) if distance else 0,'semaforos_estimados':configured,'semaforos_sin_ciclo':unknown_signals,'geometria':route['geometry']}
 
-    def optimize(self, origin, destination):
+    def optimize(self, origin, destination, profiles=None):
         coords=';'.join(f'{p[0]:.7f},{p[1]:.7f}' for p in (origin,destination))
-        url=f'https://router.project-osrm.org/route/v1/driving/{coords}?alternatives=true&overview=full&geometries=geojson&annotations=nodes,distance,duration'
+        url=f'https://router.project-osrm.org/route/v1/driving/{coords}?alternatives=true&overview=full&geometries=geojson&steps=true&annotations=nodes,distance,duration'
         with urlopen(Request(url,headers={'User-Agent':'VesMove/1.0 (experimental)','Accept':'application/json'}),timeout=15) as response:
             data=json.load(response)
         if data.get('code')!='Ok' or not data.get('routes'): raise ValueError('OSRM no devolvio rutas')
-        cache={}; routes=[self.evaluate(r,time.monotonic()-self.start,cache) for r in data['routes']]
+        cache={}; routes=[self.evaluate(r,time.monotonic()-self.start,cache,profiles) for r in data['routes']]
         routes.sort(key=lambda r:(r['tiempo_estimado_s'] is None,r['tiempo_estimado_s'] or 0,r['distancia_m']))
         return {'modo':'experimental','fuente_trafico':'simulado','recomendada':0 if routes[0]['tiempo_estimado_s'] is not None else None,'rutas':routes,'aviso':'Estimaciones no validadas; cobertura parcial y ciclos ficticios. OSRM puede devolver una sola ruta.'}

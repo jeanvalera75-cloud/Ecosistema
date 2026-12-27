@@ -1,32 +1,29 @@
 package com.example.vesmove.map
 
+import android.content.Context
 import android.graphics.Color
 import org.maplibre.android.maps.Style
-import org.maplibre.android.style.layers.*
 import org.maplibre.android.style.layers.PropertyFactory.*
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
-// Aplicar solo al estilo base, antes de incorporar las capas de tráfico y navegación.
-fun Style.applyNightPalette() {
-    val ground = Color.rgb(11, 25, 44)
-    val road = Color.rgb(76, 138, 175)
-    val street = Color.rgb(39, 76, 110)
-    for (layer in layers) {
-        val id = layer.id.lowercase()
-        when (layer) {
-            is BackgroundLayer -> layer.setProperties(backgroundColor(ground))
-            is FillLayer -> layer.setProperties(fillColor(when {
-                "water" in id || "ocean" in id -> Color.rgb(5, 15, 29)
-                "park" in id || "grass" in id -> Color.rgb(14, 49, 57)
-                "building" in id -> Color.rgb(22, 45, 69)
-                else -> ground
-            }))
-            is LineLayer -> layer.setProperties(lineColor(when {
-                "case" in id || "casing" in id -> ground
-                "primary" in id || "major" in id || "motorway" in id || "trunk" in id -> road
-                else -> street
-            }))
-            is SymbolLayer -> layer.setProperties(textColor(Color.rgb(219, 235, 249)),
-                textHaloColor(ground), textHaloWidth(1.3f))
-        }
+object ThemeMap {
+    fun preference(context:Context)=context.getSharedPreferences("map",Context.MODE_PRIVATE)
+    fun night(context:Context):Boolean = when(preference(context).getInt("theme",0)) {
+        1 -> false
+        2 -> true
+        else -> ZonedDateTime.now(ZoneId.of("America/Lima")).hour !in 6..18
     }
+}
+
+fun Style.palette(night:Boolean) {
+    fun color(day:String,dark:String) = Color.parseColor(if(night)dark else day)
+    getLayer("sea")?.setProperties(backgroundColor(color("#cce7f6","#10202a")))
+    getLayer("land")?.setProperties(fillColor(color("#edf1ef","#25303a")),fillOutlineColor(color("#a9c4be","#485665")))
+    getLayer("blocks")?.setProperties(fillColor(color("#dce2e4","#303e49")))
+    getLayer("street")?.setProperties(lineColor(color("#ffffff","#617180")))
+    getLayer("casing")?.setProperties(lineColor(color("#b6c1c5","#30373f")))
+    getLayer("avenues")?.setProperties(lineColor(color("#fff2bb","#a6a79c")))
+    getLayer("highlight")?.setProperties(lineColor(color("#007d85","#65eddb")))
+    getLayer("vesmove-route-layer")?.setProperties(lineColor(color("#1465db","#5be2df")))
 }

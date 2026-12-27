@@ -108,7 +108,45 @@ abstract class MapActivity : AppCompatActivity() {
         store.complete(app, journey, seconds) { Toast.makeText(app, it, Toast.LENGTH_LONG).show() }
     }
 
+    private fun fleetLabel() {
+        val n=session.vehicles
+        findViewById<Button>(R.id.fleet).apply {
+            text="Vehículos · "+n+(if(session.both)" por sentido" else "")+(session.kmh?.let{" · $it km/h"}?:"")
+            isEnabled=session.playback==null && !virtualTrip.planning
+        }
+        findViewById<Button>(R.id.playSpeed).apply {
+            isVisible=session.playback!=null
+            text="Reproducir ×"+(session.playback?.factor?:10)
+        }
+    }
+
+    private fun configureFleet() {
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(44,16,44,8) }
+        val count=TextView(this)
+        val amount=android.widget.SeekBar(this).apply {
+            max=9
+            progress=session.vehicles-1
+            count.text="Vehículos por sentido · ${progress+1}"
+            setOnSeekBarChangeListener(object:android.widget.SeekBar.OnSeekBarChangeListener{
+                override fun onStartTrackingTouch(v:android.widget.SeekBar?){}
+                override fun onStopTrackingTouch(v:android.widget.SeekBar?){}
+                override fun onProgressChanged(v:android.widget.SeekBar?,n:Int,u:Boolean){count.text="Vehículos por sentido · ${n+1}"}
+            })
+        }
+        val dual=android.widget.CheckBox(this).apply {text="Simular ida y vuelta"; isChecked=session.both}
+        val speed=EditText(this).apply {hint="Automática";inputType=2;setText(session.kmh?.toString()?:"")}
+        form.addView(count);form.addView(amount);form.addView(dual)
+        form.addView(TextView(this).apply{text="Velocidad simulada (1 a 150 km/h). Deja vacío para usar el tráfico por horario."})
+        form.addView(speed)
+        MaterialAlertDialogBuilder(this).setTitle("Añadir vehículos").setView(form)
+            .setNegativeButton("Cancelar",null).setPositiveButton("Aplicar"){_,_->
+                val kmh=speed.text.toString().toIntOrNull()
+                if(speed.text.isNotBlank()&&(kmh==null||kmh !in 1..150)) notice("Usa una velocidad de 1 a 150 km/h.")
+                else {session.kmh=kmh; session.both=dual.isChecked; session.vehicles=amount.progress+1;fleetLabel()}
+            }.show()
+    }
     private fun pauseButton() {
+        if(modoSimulador)fleetLabel()
         findViewById<Button>(R.id.simPause).apply {
             isVisible = session.playback != null
             setText(if (session.paused) R.string.resume else R.string.pause)
@@ -116,6 +154,14 @@ abstract class MapActivity : AppCompatActivity() {
     }
 
     private fun configurarPanelSimulador() {
+        findViewById<View>(R.id.fleet).setOnClickListener { configureFleet() }
+        findViewById<View>(R.id.playSpeed).setOnClickListener {
+            val speeds=listOf(1,5,10,50,60,100)
+            MaterialAlertDialogBuilder(this).setTitle("Velocidad de reproducción")
+                .setItems(speeds.map{"×$it"}.toTypedArray()){_,i->
+                    session.playback?.factor=speeds[i];session.reverse?.factor=speeds[i];fleetLabel()
+                }.show()
+        }
         val mapa = findViewById<View>(R.id.simPanelMapa)
         val rutas = findViewById<View>(R.id.simPanelRutas)
         val selector = findViewById<View>(R.id.simSelectorRutas)
@@ -177,47 +223,68 @@ abstract class MapActivity : AppCompatActivity() {
         if (simulationState?.activo != true) { abrirSimulacion(); return }
         invalidarPlan()
         findViewById<TextView>(R.id.txtSimulacion).setText(R.string.planning_simulation)
-        virtualTrip.plan(o,d,virtualSignals) { result ->
-            result.fold({ routes ->
-                val route = routes.first()
-                val summary = routes.mapIndexed { i, r ->
-                    "Ruta ${i + 1}: %.2f km · %.1f min".format(r.meters / 1000, r.total / 60)
-                }.joinToString("\n")
+        val schedule=simulationState ?: return
+        fun failed(error:Throwable) {
+            if(expired(error))return
+            val msg=if(error is ApiError)error.message else "No se recibió una ruta válida. Prueba con otros puntos."
+            findViewById<TextView>(R.id.txtSimulacion).text=msg
+            fleetLabel()
+        }
+        fun preview(route:com.example.vesmove.simulation.TripPlan) {
+            fun launchPreview(back:com.example.vesmove.simulation.TripPlan?) {
                 mapManager.dibujarRuta(route.points)
-                findViewById<TextView>(R.id.txtSimulacion).text = summary
                 chooseSpeed(route, ::invalidarPlan) { factor ->
                     val account = store.user ?: return@chooseSpeed
                     if (!sessionValid() || !authorized) return@chooseSpeed
                     session.journey = Journey(account, Kind.SIMULATED, Place(nombreOrigen, o),
                         Place(nombreDestino, d), route.meters, SystemClock.elapsedRealtime())
-                    session.playback = Playback(route, factor)
-                    session.paused = false
+                    session.playback=Playback(route,factor)
+                    session.reverse=back?.let{Playback(it,factor)}
+                    session.paused=false
                     pauseButton()
                     reanudarRecorrido()
                 }
-            }, { error ->
-                if (expired(error)) return@plan
-                val message = if (error is java.io.IOException) "Comprueba la conexión y vuelve a intentar"
-                    else "No se recibió una ruta válida. Vuelve a intentar."
-                findViewById<TextView>(R.id.txtSimulacion).text = message
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-            })
+            }
+            if(!session.both)launchPreview(null)
+            else virtualTrip.plan(d,o,virtualSignals,session.kmh,schedule){result->
+                result.fold({launchPreview(it.first())},::failed)
+            }
         }
+        virtualTrip.plan(o,d,virtualSignals,session.kmh,schedule){result->
+            result.fold({routes->
+                val options=routes.mapIndexed{i,r->"Ruta ${i+1} · %.2f km · %.1f min".format(r.meters/1000,r.total/60)}
+                findViewById<TextView>(R.id.txtSimulacion).text=options.joinToString("\n")
+                if(routes.size==1) preview(routes[0])
+                else MaterialAlertDialogBuilder(this).setTitle("Comparar rutas")
+                    .setItems(options.toTypedArray()){_,i->preview(routes[i])}
+                    .setOnCancelListener{invalidarPlan()}.show()
+            },::failed)
+        }
+        fleetLabel()
     }
 
     private fun reanudarRecorrido() {
         val state = session.playback ?: return
         if (!mapManager.listo || !screenActive || !authorized || session.paused || !sessionValid()) return
         val label = findViewById<TextView>(R.id.txtSimulacion)
-        virtualTrip.play(state) { position, remaining ->
+        val reverse=session.reverse
+        virtualTrip.play(state,reverse) { position, remaining ->
+            val others=state.fleet(session.vehicles).toMutableList()
+            if(reverse!=null && !reverse.done) {
+                others.add(reverse.route.position(reverse.fraction).first)
+                others.addAll(reverse.fleet(session.vehicles))
+            }
+            mapManager.fleet(others)
             if (remaining != null) {
                 mapManager.actualizarRutaRestante(remaining)
-                label.text = state.description()
+                label.text = if(state.done && reverse?.done==false) "Vuelta · "+reverse.description() else state.description()
             }
-            mapManager.actualizarSemaforosVirtuales(virtualSignals, state.seconds)
+            mapManager.actualizarSemaforosVirtuales(virtualSignals, maxOf(state.seconds,reverse?.seconds?:0.0))
             mapManager.mostrarVehiculoVirtual(position, state.stopped)
-            if (state.done) {
+            if (state.done && reverse?.done!=false) {
                 session.playback = null
+                session.reverse=null
+                mapManager.fleet(emptyList())
                 pauseButton()
                 persist(state.route.total)
                 MaterialAlertDialogBuilder(this).setTitle("Recorrido finalizado")
@@ -457,12 +524,14 @@ abstract class MapActivity : AppCompatActivity() {
     private var nombreDestino = ""
     private fun invalidarPlan() {
         session.playback = null
+        session.reverse=null
         session.journey = null
         session.pendingGPS = false
         session.paused = false
         pauseButton()
         session.resumeNavigation = false
         virtualTrip.stop()
+        if(modoSimulador) fleetLabel()
         mapManager.quitarVehiculoVirtual()
         if (modoSimulador) {
             mapManager.actualizarSemaforosVirtuales(virtualSignals, 0.0)
@@ -546,7 +615,7 @@ abstract class MapActivity : AppCompatActivity() {
 
         MaterialAlertDialogBuilder(this)
             .setTitle("Ruta encontrada")
-            .setMessage(mensaje)
+            .setMessage(mensaje+"\n"+ruta.fuente)
             .setPositiveButton("Aceptar", null)
             .show()
     }
@@ -632,14 +701,10 @@ abstract class MapActivity : AppCompatActivity() {
         val history = findViewById<View>(R.id.historyTab)
         history.setOnClickListener { account("history") }
         findViewById<View>(R.id.openAccount).setOnClickListener {
-            account(if (modoSimulador) "simHistory" else "history")
+            account(if (modoSimulador) "simHistory" else "profile")
         }
-        if (resources.configuration.screenWidthDp < 380) {
-            listOf(R.id.mapTab, R.id.routeTab, R.id.historyTab).forEach {
-                (findViewById<Button>(it) as? com.google.android.material.button.MaterialButton)?.icon = null
-            }
-            findViewById<TextView>(R.id.brand).textSize = 17f
-        }
+        findViewById<View>(R.id.profileTab).setOnClickListener { account("profile") }
+        if (!modoSimulador) findViewById<View>(R.id.openAccount).isVisible=false
         if (modoSimulador) {
             findViewById<View>(R.id.controlesMapa).isVisible = false
             findViewById<View>(R.id.simOpen).visibility = View.GONE
@@ -682,6 +747,7 @@ abstract class MapActivity : AppCompatActivity() {
             destinoSeleccionado = pastorEnd
             nombreDestino = "Pastor Sevilla · sur"
         }
+        if (demo){session.vehicles=3;session.both=true}
         if (modoSimulador && savedInstanceState == null) {
             intent.getStringExtra("from")?.let {
                 val place = Place.parse(org.json.JSONObject(it))
@@ -836,8 +902,8 @@ abstract class MapActivity : AppCompatActivity() {
                 switchTab(false)
             } else notice("El mapa se está preparando. Vuelve a abrir el recorrido.")
         }
-        findViewById<View>(R.id.mapTab).setOnClickListener { switchTab(true) }
-        findViewById<View>(R.id.routeTab).setOnClickListener { switchTab(false) }
+        findViewById<View>(R.id.mapTab).setOnClickListener { if(!findViewById<View>(R.id.filaBusqueda).isVisible)findViewById<View>(R.id.collapse).performClick(); switchTab(true) }
+        findViewById<View>(R.id.routeTab).setOnClickListener { if(!findViewById<View>(R.id.filaBusqueda).isVisible)findViewById<View>(R.id.collapse).performClick(); switchTab(false) }
         val collapse = findViewById<ImageButton>(R.id.collapse)
         var folded = false
         collapse.setOnClickListener {
@@ -851,7 +917,7 @@ abstract class MapActivity : AppCompatActivity() {
             findViewById<View>(R.id.simulatorControls).visibility =
                 if (modoSimulador && !folded) View.VISIBLE else View.GONE
             if (!modoSimulador) {
-                findViewById<View>(R.id.mainTabs).visibility = if (folded) View.GONE else View.VISIBLE
+
                 findViewById<View>(R.id.explore).visibility = if (!folded && explore.exploring) View.VISIBLE else View.GONE
             }
             findViewById<View>(R.id.simPanelRutas).visibility = if (showRoute && !explore.exploring) View.VISIBLE else View.GONE

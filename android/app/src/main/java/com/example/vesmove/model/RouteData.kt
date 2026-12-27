@@ -9,7 +9,8 @@ import org.maplibre.android.geometry.LatLng
 data class RouteData(
     val puntos: List<LatLng>,
     val distanciaMetros: Double,
-    val duracionSegundos: Double
+    val duracionSegundos: Double,
+    val fuente:String="OSRM · sin tráfico actual"
 ) {
 
     init {

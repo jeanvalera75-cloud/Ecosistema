@@ -79,7 +79,7 @@ class TripPlan private constructor(
 }
 
 // El tiempo se acumula solo mientras la pantalla está activa.
-class Playback(val route: TripPlan, val factor: Int) {
+class Playback(val route: TripPlan, var factor: Int) {
     var seconds = 0.0
         private set
     var crossed = 0
@@ -101,6 +101,12 @@ class Playback(val route: TripPlan, val factor: Int) {
             if (event.waitSeconds > 0) completedStops++
             crossed++
         }
+    }
+
+    // Los demás vehículos respetan las paradas del trayecto y mantienen distancia.
+    fun fleet(count:Int):List<LatLng> = (1 until count).mapNotNull { i ->
+        val fractionBehind=fraction - (i * 26.0 / route.meters)
+        if(fractionBehind<=0.0 || done) null else route.position(fractionBehind).first
     }
 
     fun description(): String {

@@ -1,0 +1,167 @@
+.vm-rutas-lanzador, .vm-rutas-panel, .vm-rutas-guia {
+  position: fixed;
+  z-index: 1250;
+  right: max(18px, env(safe-area-inset-right));
+  color: #17334a;
+  color-scheme: light;
+}
+.vm-rutas-lanzador {
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #006b70;
+  color: white;
+  box-shadow: 0 6px 22px #0e4b5d36;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.15rem;
+}
+.vm-rutas-panel, .vm-rutas-guia {
+  bottom: calc(146px + env(safe-area-inset-bottom));
+  width: min(410px, calc(100vw - 36px));
+  max-height: min(67dvh, 650px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #b8d9e1;
+  border-radius: 18px;
+  box-shadow: 0 16px 55px #14354b38;
+  padding: 16px;
+  font-size: .88rem;
+  text-align: left;
+}
+.vm-rutas-guia { z-index: 1240; max-height: 30dvh; }
+.vm-rutas-panel header, .vm-rutas-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vm-rutas-panel h2 { font-size: 1.18rem; margin: 0; color: inherit; }
+.vm-rutas-panel button, .vm-rutas-guia button, .vm-rutas-panel input {
+  box-sizing: border-box;
+  font: inherit;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #bad3dc;
+  border-radius: 9px;
+  color: inherit;
+  background: #f2f9fb;
+}
+.vm-rutas-panel button, .vm-rutas-guia button, .vm-rutas-panel summary { cursor: pointer; }
+.vm-rutas-panel button:disabled { opacity: .55; cursor: default; }
+.vm-rutas-panel button[aria-pressed=true], .vm-rutas-panel .vm-rutas-primario,
+.vm-rutas-form button { background: #006b70; color: white; border-color: #006b70; }
+.vm-rutas-form input { flex: 1; min-width: 0; }
+.vm-rutas-historial { overflow: auto; max-height: 180px; margin-block: 10px; }
+.vm-rutas-historial p { padding: 9px 11px; background: #e8f4f7; border-radius: 10px; margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vm-rutas-historial .user { background: #d5f3ed; margin-left: 18px; }
+.vm-rutas-panel details, .vm-rutas-opciones, .vm-rutas-guia div { margin-top: 12px; }
+.vm-rutas-manual, .vm-rutas-opciones { display: grid; gap: 7px; }
+.vm-rutas-manual label { display: grid; gap: 3px; }
+.vm-rutas-panel [role=alert], .vm-rutas-guia [role=alert] { color: #92330d; }
+
+.vm-rutas-hora {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.vm-rutas-hora select {
+  min-height: 36px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #9fbcc7;
+  border-radius: 0.5rem;
+  background: #edf8fa;
+  color: #12364a;
+  font: inherit;
+}
+
+.vm-rutas-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vm-rutas-panel h2 svg {
+  flex: none;
+  color: #006b70;
+}
+
+.vm-rutas-recomendacion {
+  margin: 0;
+  padding: 0.625rem;
+  border-radius: 0.625rem;
+  background: #e1f5f1;
+  color: #154741;
+}
+
+body > .vm-rutas-lanzador { z-index: 16001; }
+body > .vm-rutas-panel { z-index: 16002; }
+body > .vm-rutas-guia { z-index: 15999; }
+
+.vm-rutas-panel header {
+  position: sticky;
+  top: -16px;
+  background: white;
+  z-index: 1;
+  padding-block: 6px;
+}
+.vm-rutas-manual, .vm-rutas-manual label, .vm-rutas-manual input {
+  min-width: 0;
+  max-width: 100%;
+}
+.vm-rutas-opciones { overflow-wrap: anywhere; }
+
+@media (max-width: 900px), (max-height: 560px) {
+  body > :is(.vm-rutas-lanzador, .vesmove-whatsapp) {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    right: max(12px, env(safe-area-inset-right));
+    font-size: 20px;
+  }
+  body > .vesmove-whatsapp { bottom: calc(26px + env(safe-area-inset-bottom)); }
+  body > .vm-rutas-lanzador { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body > :is(.vm-rutas-panel, .vm-rutas-guia) {
+    right: max(12px, env(safe-area-inset-right));
+    width: min(326px, calc(100vw - 32px));
+    max-height: min(44dvh, 398px);
+    bottom: calc(128px + env(safe-area-inset-bottom));
+    padding: 10px;
+    line-height: 1.35;
+    border-radius: 14px;
+  }
+  .vm-rutas-panel header { top: -10px; }
+  .vm-rutas-panel h2 { font-size: 1rem; }
+  .vm-rutas-panel header button { min-width: 40px; }
+  .vm-rutas-historial { max-height: 15dvh; margin-block: 4px; }
+  .vm-rutas-historial p { margin: 4px 0; padding: 6px 8px; }
+  .vm-rutas-panel :is(input, select) { font-size: 16px; }
+  .vm-rutas-hora { margin-bottom: 6px; font-size: 13px; gap: 4px; }
+  .vm-rutas-opciones, .vm-rutas-panel details { margin-top: 8px; }
+  body > .vm-rutas-guia { max-height: 25dvh; }
+}
+
+@media (max-height: 560px) {
+  body > :is(.vm-rutas-panel, .vm-rutas-guia) {
+    right: auto;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(330px, calc(100vw - 84px));
+    max-height: min(58dvh, 280px);
+  }
+}
+
+.vm-rutas-panel .vm-comparacion {font-size:.9rem;line-height:1.45;border-inline-start:3px solid #14b8a6;padding:4px 10px;margin:4px 0}
+.vm-rutas-panel .vm-rutas-hora {justify-content:space-between;gap:4px;margin-block:6px}
+.vm-rutas-panel .vm-rutas-hora select,.vm-rutas-panel .vm-rutas-opciones button {min-height:44px}
+.vm-rutas-panel .vm-rutas-opciones button[aria-pressed=true] {box-shadow:inset 4px 0 #16c5ad;border-color:#14b8a6}
+.vm-rutas-panel .vm-rutas-opciones small {line-height:1.45}
+@media(max-width:600px){.vm-rutas-panel input {font-size:16px}}

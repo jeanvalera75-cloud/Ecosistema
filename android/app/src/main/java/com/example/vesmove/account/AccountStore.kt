@@ -74,6 +74,10 @@ object AccountStore {
     suspend fun signIn(context: Context, email: String, password: String, register: Boolean) =
         withContext(Dispatchers.IO) {
             val account = api.signIn(email, password, register)
+            install(context,account)
+        }
+
+    suspend fun install(context:Context, account:Account) = withContext(Dispatchers.IO) {
             lock.withLock {
                 save(sessionFile(context), account.json())
                 current = account

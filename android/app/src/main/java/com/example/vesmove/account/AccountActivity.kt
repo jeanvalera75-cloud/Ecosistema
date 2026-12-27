@@ -47,7 +47,40 @@ class AccountActivity : AppCompatActivity() {
             Kind.SIMULATED else Kind.REAL
         registering = state?.getBoolean("register") == true
         view(R.id.closeAccount).setOnClickListener { finish() }
-        view(R.id.authChange).setOnClickListener { registering = !registering; showLogin() }
+        view(R.id.toggleLamp).setOnClickListener { findViewById<LampCard>(R.id.lampCard).change() }
+        view(R.id.authChange).setOnClickListener { registering = true; showLogin() }
+        view(R.id.authLogin).setOnClickListener { registering = false; showLogin() }
+        view(R.id.showPass).setOnClickListener {
+            val mask=password.transformationMethod==null
+            password.transformationMethod=if(mask) android.text.method.PasswordTransformationMethod.getInstance() else null
+            password.setSelection(password.length())
+            it.contentDescription=if(mask) "Mostrar contraseña" else "Ocultar contraseña"
+        }
+        view(R.id.resend).setOnClickListener {
+            val address=email.text.toString().trim()
+            if(!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) message("Escribe tu correo electrónico.")
+            else action {
+                withContext(Dispatchers.IO) { store.api.fetch("/auth/resend",null,JSONObject().put("email",address)) }
+                message("Si tienes una cuenta pendiente, revisa tu correo.")
+            }
+        }
+        view(R.id.google).setOnClickListener {
+            view(R.id.pair).isVisible=true
+            message("Continúa con Google en el navegador y vuelve con tu código.")
+            browser("android")
+        }
+        view(R.id.pair).setOnClickListener { pair() }
+        view(R.id.pair).isVisible=state?.getBoolean("pair")==true
+        view(R.id.recover).setOnClickListener { browser("recuperar") }
+        view(R.id.logoutAll).setOnClickListener {
+            val account=store.user ?: return@setOnClickListener
+            action {
+                withContext(Dispatchers.IO){store.api.fetch("/auth/logout-all",account,JSONObject())}
+                store.clear(applicationContext,account,false)
+                startActivity(Intent(this@AccountActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                finish()
+            }
+        }
         view(R.id.authSubmit).setOnClickListener { signIn() }
         password.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { signIn(); true } else false
@@ -56,12 +89,25 @@ class AccountActivity : AppCompatActivity() {
         view(R.id.simTab).setOnClickListener { kind = Kind.SIMULATED; history() }
         view(R.id.refreshHistory).setOnClickListener { history() }
         view(R.id.logout).setOnClickListener { logout() }
+        val prefs=com.example.vesmove.map.ThemeMap.preference(this)
+        findViewById<Spinner>(R.id.mapMode).apply {
+            adapter=ArrayAdapter(this@AccountActivity,android.R.layout.simple_spinner_dropdown_item,
+                arrayOf("Automático · hora de Lima","Claro","Oscuro"))
+            setSelection(prefs.getInt("theme",0))
+            onItemSelectedListener=object:AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent:AdapterView<*>?,v:View?,position:Int,id:Long) {
+                    prefs.edit().putInt("theme",position).apply()
+                }
+                override fun onNothingSelected(parent:AdapterView<*>?){}
+            }
+        }
         verify()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("simulated",kind==Kind.SIMULATED)
         outState.putBoolean("register",registering)
+        outState.putBoolean("pair",view(R.id.pair).isVisible)
         super.onSaveInstanceState(outState)
     }
 
@@ -70,7 +116,39 @@ class AccountActivity : AppCompatActivity() {
         status.isVisible = value.isNotBlank()
     }
 
+    private fun action(block:suspend ()->Unit) {
+        busy(true)
+        request=lifecycleScope.launch {
+            try { block() } catch(e:Exception) {
+                if(e is CancellationException) throw e
+                message(if(e is ApiError)e.message.orEmpty() else "No se pudo conectar. Intenta nuevamente.")
+            } finally { busy(false) }
+        }
+    }
+
+    private fun browser(section:String) {
+        try {
+            val url=com.example.vesmove.config.ApiConfig.BASE_URL+"/#"+section
+            startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)))
+        } catch(_:android.content.ActivityNotFoundException) { message("Abre la web de VesMove en tu navegador.") }
+    }
+
+    private fun pair() {
+        val field=EditText(this).apply { hint="Código de 12 caracteres"; isSaveEnabled=false; isSingleLine=true }
+        MaterialAlertDialogBuilder(this).setTitle("Conectar con la web").setView(field)
+            .setNegativeButton("Cancelar",null).setPositiveButton("Conectar"){_,_->
+                val code=field.text.toString().trim().uppercase().replace(" ","")
+                action {
+                    val result=withContext(Dispatchers.IO) {
+                        store.api.fetch("/auth/mobile",null,JSONObject().put("code",code))
+                    }
+                    authenticated(store.install(applicationContext,Account.parse(JSONObject(result))))
+                }
+            }.show()
+    }
+
     private fun busy(loading: Boolean) {
+        listOf(R.id.authLogin,R.id.google,R.id.pair,R.id.resend,R.id.recover,R.id.logoutAll).forEach { view(it).isEnabled=!loading }
         view(R.id.accountBusy).isVisible = loading
         view(R.id.retryAccount).isVisible = false
         view(R.id.authSubmit).isEnabled = !loading
@@ -83,12 +161,22 @@ class AccountActivity : AppCompatActivity() {
         view(R.id.logout).isVisible = false
         entries.removeAllViews()
         view(R.id.authPanel).isVisible = true
+        view(R.id.profile).isVisible=false
+        view(R.id.confirmPass).isVisible=registering
+        findViewById<EditText>(R.id.confirmPass).text.clear()
+        findViewById<TextView>(R.id.accessTitle).text="Acceso a VesMove"
+        for((id,selected) in listOf(R.id.authLogin to !registering,R.id.authChange to registering)) {
+            findViewById<Button>(id).apply {
+                isSelected=selected
+                backgroundTintList=ColorStateList.valueOf(getColor(if(selected) R.color.vm_accent else R.color.vm_selected))
+                setTextColor(getColor(if(selected) R.color.vm_ink else R.color.vm_text))
+            }
+        }
         val title = if (registering) R.string.register else R.string.login
         findViewById<TextView>(R.id.authTitle).setText(title)
         findViewById<TextView>(R.id.authReason).setText(
             if (goal=="simulator" || goal=="demo") R.string.login_sim else R.string.login_help)
-        findViewById<Button>(R.id.authSubmit).setText(title)
-        findViewById<Button>(R.id.authChange).setText(if (registering) R.string.already else R.string.create)
+        view(R.id.authReason).isVisible=goal=="simulator" || goal=="demo"
         password.text.clear()
         message(error)
     }
@@ -125,6 +213,9 @@ class AccountActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, password).hide(WindowInsetsCompat.Type.ime())
         val address = email.text.toString().trim()
         val secret = password.text.toString()
+        if(registering && secret!=findViewById<EditText>(R.id.confirmPass).text.toString()){
+            message("Las contraseñas deben coincidir."); return
+        }
         if (address.isBlank() || secret.length < 8 || secret.isBlank()) {
             message("Escribe tu correo y una contraseña de al menos 8 caracteres.")
             return
@@ -144,12 +235,31 @@ class AccountActivity : AppCompatActivity() {
     }
 
     private fun authenticated(account: Account) {
+        if(goal=="profile"){
+            busy(false)
+            message()
+            view(R.id.authPanel).isVisible=false
+            view(R.id.profile).isVisible=true
+            view(R.id.logout).isVisible=true
+            findViewById<TextView>(R.id.accessTitle).text="Mi perfil"
+            val profile=findViewById<TextView>(R.id.profileInfo)
+            profile.text=account.email
+            action {
+                val info=withContext(Dispatchers.IO) { JSONObject(store.api.fetch("/auth/session",account)) }
+                if(info.optString("role")=="admin"){
+                    val counts=withContext(Dispatchers.IO) { JSONObject(store.api.fetch("/auth/admin/summary",account)) }
+                    profile.append("\nAdministrador · ${counts.getInt("accounts")} usuarios · ${counts.getInt("trips")} viajes")
+                } else profile.append("\nUsuario")
+            }
+            return
+        }
         if (goal != "history" && goal != "simHistory") {
             setResult(RESULT_OK, Intent().putExtra("goal",goal))
             finish()
             return
         }
         view(R.id.authPanel).isVisible = false
+        findViewById<TextView>(R.id.accessTitle).text="Mi actividad"
         view(R.id.historyPanel).isVisible = true
         view(R.id.logout).isVisible = true
         findViewById<TextView>(R.id.identity).text = account.email

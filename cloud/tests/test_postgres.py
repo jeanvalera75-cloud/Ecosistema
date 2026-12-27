@@ -27,6 +27,9 @@ def test_postgres(tmp_path):
         assert c.post("/auth/register",json=credentials).status_code==409
         token=c.post("/auth/login",headers={"X-VesMove-Client":"android"},json=credentials).json()["token"]
         headers={"Authorization":"Bearer "+token}
+        code=c.post("/auth/mobile-code",json={}).json()
+        c.post("/auth/mobile",json=code,headers={"X-VesMove-Client":"android"}).raise_for_status()
+        assert c.post("/auth/mobile",json=code,headers={"X-VesMove-Client":"android"}).status_code==401
         c.post("/simulation/select",json={"hora":8}).raise_for_status()
         assert c.get("/simulation/status",headers=headers).json()["hora"]==8
         c.get("/traffic-map",headers=headers).raise_for_status()

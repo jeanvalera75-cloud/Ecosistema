@@ -1,6 +1,6 @@
-"""Local experimental API. No live traffic or navigation guarantees."""
+"""Shared VesMove API. Live observations are conditional on route coverage."""
 import json, os, sqlite3, time
-from server import accounts, history as trip_history
+from server import identity, catalog, accounts, history as trip_history
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -60,9 +60,11 @@ def create_app(root=ROOT, db_path=None, *, postgres_url=None):
         app.state.profiles=ProfileEngine(root,app.state.traffic)
         app.state.routing=RoutingEngine(root,app.state.edges,app.state.traffic,app.state.engine,app.state.start)
         yield
-    app=FastAPI(title='VesMove Traffic API',version='1.0.0',lifespan=lifespan)
+    app=FastAPI(title='VesMove Traffic API',version='2.0.0',lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.include_router(accounts.router)
+    app.include_router(identity.router)
+    app.include_router(catalog.router)
     app.include_router(trip_history.router)
 
     @app.middleware("http")
@@ -74,10 +76,13 @@ def create_app(root=ROOT, db_path=None, *, postgres_url=None):
             if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
                 return JSONResponse({"detail": "Se requiere JSON."}, status_code=415)
         response = await call_next(request)
-        if request.url.path.startswith(("/auth/", "/history", "/simulation/", "/traffic-map", "/routes/")):
+        if request.url.path.startswith(("/auth/", "/history", "/simulation/", "/traffic-map", "/routes/", "/asistente/", "/places")):
             response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        if request.url.path in ("/","/index.html"):
+            response.headers["Cache-Control"]="no-cache"
+        response.headers["Permissions-Policy"]="geolocation=(self), microphone=(), camera=()"
         response.headers["X-Frame-Options"] = "DENY"
         return response
 
@@ -93,7 +98,7 @@ def create_app(root=ROOT, db_path=None, *, postgres_url=None):
             remote.execute("SELECT 1 FROM accounts LIMIT 0")
         with closing(sqlite3.connect(app.state.traffic_db)) as conn:
             version=conn.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()[0]
-        return {'estado':'ok','cuentas':'postgresql' if isinstance(app.state.db, accounts.Postgres) else 'sqlite','sqlite':True,'schema_version':version,'modo':'experimental','trafico_real':False,'navegacion_propia':False}
+        return {'estado':'ok','version':'2.0','cuentas':'postgresql' if isinstance(app.state.db, accounts.Postgres) else 'sqlite','sqlite':True,'schema_version':version,'modo':'experimental','proveedor_trafico':'mapbox' if os.getenv('VESMOVE_MAPBOX_TOKEN') else 'perfiles','auth_externa':bool(os.getenv('VESMOVE_AUTH_URL') and os.getenv('VESMOVE_AUTH_PUBLIC_KEY')),'trafico_real':False,'navegacion_propia':False}
     @app.get('/roads/summary')
     def summary():
         return {'nodos':app.state.nodes,'tramos':len(app.state.edges),'restricciones_aplicadas':False}
@@ -137,7 +142,9 @@ def create_app(root=ROOT, db_path=None, *, postgres_url=None):
     install_routes(app)
     install_simulation(app)
     install_vehicle(app)
-    if (root / "web").is_dir():
+    if (root / 'site' / 'index.html').is_file():
+        app.mount("/", StaticFiles(directory=root / "site",html=True), name="react")
+    elif (root / "web").is_dir():
         app.mount("/", StaticFiles(directory=root / "web", html=True), name="web")
     return app
 app=create_app()

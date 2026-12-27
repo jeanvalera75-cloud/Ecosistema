@@ -11,7 +11,8 @@ from shapely.geometry import LineString, Point as GeoPoint
 
 from engines.local_simulation import local_route
 from server.accounts import Account, current_account
-from server.route_api import Point
+from server.route_api import Point, speeds
+from typing import Literal
 from server.simulation_api import profile_for
 
 
@@ -24,6 +25,10 @@ class Signal(Point):
 class Trip(BaseModel):
     origen: Point
     destino: Point
+    dia: Literal['laboral','sabado','domingo'] | None = None
+    hora: int | None = Field(None,ge=0,le=23)
+    minuto: Literal[0,30] = 0
+    velocidad: float | None = Field(None, ge=1, le=150, allow_inf_nan=False)
     semaforos: list[Signal] = Field(default_factory=list, max_length=100)
 
 
@@ -83,12 +88,19 @@ def apply_signals(result, signals, project):
 def install_vehicle(app):
     @app.post('/simulation/trip')
     def trip(body: Trip, account: Account = Depends(current_account)):
-        profiles = profile_for(app, account.id)
+        profiles = (speeds(app,body.dia,body.hora,body.minuto)
+                    if body.dia and body.hora is not None else profile_for(app, account.id))
         if profiles is None:
             raise HTTPException(409, 'Activa un horario primero.')
         try:
             project = Transformer.from_crs(4326, 32718, always_xy=True).transform
-            routes = [r for r in candidates(app, body, profiles) if apply_signals(r, body.semaforos, project)]
+            routes = []
+            for r in candidates(app,body,profiles):
+                if body.velocidad:
+                    r['tiempo_base_s']=r['distancia_m']*3.6/body.velocidad
+                    r['demora_trafico_s']=0
+                if apply_signals(r,body.semaforos,project):
+                    routes.append(r)
             routes.sort(key=lambda route: (route['tiempo_estimado_s'], route['distancia_m']))
             if not routes:
                 raise ValueError('Sin rutas transitables')
