@@ -1,6 +1,7 @@
 """Experimental reranking of OSRM alternatives using directed OSM node pairs."""
 import json, math, time
 from collections import defaultdict
+from engines.route_traffic import Bands, NavigationProfiles
 from urllib.request import Request, urlopen
 
 class RoutingEngine:
@@ -20,13 +21,21 @@ class RoutingEngine:
     def evaluate(self, route, elapsed, cache, profiles=None):
         base=float(route['duration']); distance=float(route['distance'])
         extra=wait=matched=observed=0.0; stopped=False; unknown_signals=0; configured=0
+        coords = route['geometry']['coordinates']
+        navigation = isinstance(profiles, NavigationProfiles)
+        aligned = navigation and sum(len(l['annotation']['distance']) for l in route['legs']) == len(coords)-1
+        bands, index = Bands(), 0
         for leg in route['legs']:
             ann=leg['annotation']; nodes=ann['nodes']; ds=ann['distance']; ts=ann['duration']
-            if len(nodes)!=len(ds)+1 or len(ds)!=len(ts): continue
+            if len(nodes)!=len(ds)+1 or len(ds)!=len(ts):
+                aligned = False
+                continue
             ids=[self.pairs.get((u,v)) for u,v in zip(nodes,nodes[1:])]
             passed=0.0
             for i,(eid,dist,dur) in enumerate(zip(ids,ds,ts)):
                 delay=0.0; state=None
+                if aligned and not eid:
+                    eid = profiles.match(coords[index], coords[index+1])
                 if eid:
                     matched+=dist
                     if eid not in cache: cache[eid]=self.traffic.state(eid,profiles)
@@ -35,6 +44,12 @@ class RoutingEngine:
                         observed+=dist
                         if speed==0 and dist>0: stopped=True
                         elif speed>0: delay=max(0,dist*3.6/speed-dur)
+                if aligned:
+                    if state and state['velocidad_kmh'] is not None:
+                        bands.add(index, dist, 'horario', state['estado'])
+                    else:
+                        bands.add(index, dist, 'sin_datos', 'desconocido')
+                    index += 1
                 extra+=delay; passed+=dur+delay
                 sid=self.signal_nodes.get(nodes[i+1])
                 if sid and i+1<len(ids):
@@ -46,7 +61,13 @@ class RoutingEngine:
                         wait+=w; configured+=1
         steps = [{key: step[key] for key in ('name','distance','duration','maneuver','geometry') if key in step}
                  for leg in route['legs'] for step in leg.get('steps', [])]
-        return {'pasos':steps,'distancia_m':distance,'tiempo_base_s':base,'demora_trafico_s':round(extra,2),'demora_semaforos_s':round(wait,2),'tiempo_estimado_s':None if stopped else round(base+extra+wait,2),'cobertura_grafo_pct':round(min(100,100*matched/distance),1) if distance else 0,'cobertura_trafico_pct':round(min(100,100*observed/distance),1) if distance else 0,'semaforos_estimados':configured,'semaforos_sin_ciclo':unknown_signals,'geometria':route['geometry']}
+        result = {'pasos':steps,'distancia_m':distance,'tiempo_base_s':base,'demora_trafico_s':round(extra,2),'demora_semaforos_s':round(wait,2),'tiempo_estimado_s':None if stopped else round(base+extra+wait,2),'cobertura_grafo_pct':round(min(100,100*matched/distance),1) if distance else 0,'cobertura_trafico_pct':round(min(100,100*observed/distance),1) if distance else 0,'semaforos_estimados':configured,'semaforos_sin_ciclo':unknown_signals,'geometria':route['geometry']}
+
+        if navigation:
+            result.update(fuente_ruta='osrm', fuente_trafico='horario' if observed else 'sin_datos')
+            if aligned:
+                result.update(bands.summary())
+        return result
 
     def optimize(self, origin, destination, profiles=None):
         coords=';'.join(f'{p[0]:.7f},{p[1]:.7f}' for p in (origin,destination))

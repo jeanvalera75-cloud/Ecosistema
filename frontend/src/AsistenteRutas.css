@@ -165,3 +165,21 @@ body > .vm-rutas-guia { z-index: 15999; }
 .vm-rutas-panel .vm-rutas-opciones button[aria-pressed=true] {box-shadow:inset 4px 0 #16c5ad;border-color:#14b8a6}
 .vm-rutas-panel .vm-rutas-opciones small {line-height:1.45}
 @media(max-width:600px){.vm-rutas-panel input {font-size:16px}}
+
+.vm-rutas-opciones .vm-ruta-dato { display:block; margin-top:3px; }
+.vm-cobertura {display:grid;gap:8px;background:#f2f7fa;border:1px solid #d6e3ea;border-radius:12px;padding:11px;color:#17334a}
+.vm-cobertura .vm-fuente {display:flex;gap:9px;align-items:center}
+.vm-cobertura .vm-fuente b {margin-left:auto;font-variant-numeric:tabular-nums}
+.vm-fuente i {width:30px;height:0;border-top:4px solid #007c62}
+.vm-fuente .vm-horario {border-top-style:dashed}
+.vm-fuente .vm-sin_datos {border-color:#8193a5}
+.vm-niveles {display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;border-top:1px solid #d2e0e7;padding-top:8px}
+.vm-niveles span {display:inline-flex;gap:5px;align-items:center}
+.vm-niveles i {height:10px;width:10px;border-radius:50%}
+.vm-rutas-panel .vm-hora-actual {display:flex;gap:10px;align-items:center;margin:8px 0}
+.vm-rutas-panel .vm-hora-actual button {flex:none;white-space:nowrap;min-height:42px}
+.vm-rutas-panel .vm-hora-actual small {line-height:1.35}
+
+.leaflet-marker-icon.vm-ruta-pin {display:grid;place-items:center;box-sizing:border-box;border-radius:50%;background:#104b5b;color:#fff;border:2px solid #fff;font:700 13px/1 system-ui;box-shadow:0 1px 6px #081b3680}
+.vm-ruta-pin.fin {background:#933456}
+.vm-cobertura {scroll-margin-top:54px}

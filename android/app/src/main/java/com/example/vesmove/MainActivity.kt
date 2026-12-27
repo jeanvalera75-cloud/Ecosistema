@@ -409,7 +409,7 @@ abstract class MapActivity : AppCompatActivity() {
                 if (navigationManager.activa && destinoSeleccionado == destino &&
                     locationManager.tieneUbicacionVigente() && nueva.puntos.size >= 2) {
                     rutaActual = nueva
-                    mapManager.dibujarRuta(nueva.puntos, encuadrar = false)
+                    mapManager.dibujarRuta(nueva.puntos, false, nueva.traffic.bands)
                     Toast.makeText(this, "Ruta actualizada", Toast.LENGTH_SHORT).show()
                 }
             },
@@ -576,7 +576,7 @@ abstract class MapActivity : AppCompatActivity() {
 
                 rutaActual = ruta
 
-                mapManager.dibujarRuta(ruta.puntos)
+                mapManager.dibujarRuta(ruta.puntos, tramos = ruta.traffic.bands)
                 if (screenActive) mostrarInformacionRuta()
 
                 if (ruta.puntos.size >= 2 &&
@@ -606,16 +606,16 @@ abstract class MapActivity : AppCompatActivity() {
 
         val ruta = rutaActual ?: return
 
+        val seconds = kotlin.math.round(ruta.duracionSegundos).toLong()
         val mensaje = String.format(
             java.util.Locale.getDefault(),
-            "Distancia: %.2f km\nTiempo estimado: %.0f min",
-            ruta.distanciaKilometros,
-            ruta.duracionMinutos
+            "%.2f km · %d min %02d s estimados",
+            ruta.distanciaKilometros, seconds / 60, seconds % 60
         )
 
         MaterialAlertDialogBuilder(this)
             .setTitle("Ruta encontrada")
-            .setMessage(mensaje+"\n"+ruta.fuente)
+            .setMessage(listOf(mensaje, ruta.fuente, ruta.traffic.legend).filter { it.isNotEmpty() }.joinToString("\n\n"))
             .setPositiveButton("Aceptar", null)
             .show()
     }
@@ -793,7 +793,8 @@ abstract class MapActivity : AppCompatActivity() {
                 val signal = virtualSignals.getJSONObject(i)
                 mapManager.agregarSemaforoVirtual(LatLng(signal.getDouble("lat"), signal.getDouble("lon")))
             }
-            (rutaActual?.puntos ?: session.playback?.route?.points)?.let { mapManager.dibujarRuta(it, false) }
+            rutaActual?.let { mapManager.dibujarRuta(it.puntos, false, it.traffic.bands) }
+                ?: session.playback?.route?.points?.let { mapManager.dibujarRuta(it, false) }
             if (demo) {
                 mapManager.centrarMapa(pastorStart)
                 Toast.makeText(this, R.string.demo_hint, Toast.LENGTH_LONG).show()

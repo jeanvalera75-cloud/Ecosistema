@@ -26,6 +26,7 @@ import android.view.Gravity
 // Gestión visual del mapa. Invocar desde el hilo principal.
 class MapManager(private val context: Context, private val mapView: MapView, private val labels: MapLabels,
                  private val scope: androidx.lifecycle.LifecycleCoroutineScope) {
+    private val routeTraffic = RouteTrafficLayer()
     private val trafficLayer = com.example.vesmove.traffic.TrafficLayer()
     fun mostrarTrafico(datos: org.maplibre.geojson.FeatureCollection) {
         if (!destruido) mapa?.getStyle { style ->
@@ -323,6 +324,7 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
 
         mapa?.getStyle { style ->
 
+            routeTraffic.clear(style)
             if (style.getLayer(ROUTE_LAYER_ID) != null) {
                 style.removeLayer(ROUTE_LAYER_ID)
             }
@@ -347,7 +349,8 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
         }
     }
 
-    fun dibujarRuta(puntos: List<LatLng>, encuadrar: Boolean = true) {
+    fun dibujarRuta(puntos: List<LatLng>, encuadrar: Boolean = true,
+                    tramos: List<com.example.vesmove.model.TrafficBand> = emptyList()) {
         val map = mapa ?: return
 
         if (puntos.size < 2) return
@@ -363,6 +366,7 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
         map.getStyle { style ->
 
             // Eliminar la ruta anterior
+            routeTraffic.clear(style)
             if (style.getLayer(ROUTE_LAYER_ID) != null) {
                 style.removeLayer(ROUTE_LAYER_ID)
             }
@@ -379,15 +383,15 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
 
             style.addSource(source)
 
-            // Dibujar línea azul
+            // Línea base del navegador y del simulador
             val layer = LineLayer(
                 ROUTE_LAYER_ID,
                 ROUTE_SOURCE_ID
             ).withProperties(
                 PropertyFactory.lineColor(
-                    if(ThemeMap.night(context)) Color.rgb(64,233,228) else Color.rgb(20,101,219)
+                    if (tramos.isNotEmpty()) Color.rgb(35,63,89) else if(ThemeMap.night(context)) Color.rgb(64,233,228) else Color.rgb(20,101,219)
                 ),
-                PropertyFactory.lineWidth(6f),
+                PropertyFactory.lineWidth(if (tramos.isEmpty()) 6f else 9f),
                 PropertyFactory.lineCap(
                     Property.LINE_CAP_ROUND
                 ),
@@ -401,6 +405,7 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
             } else {
                 style.addLayer(layer)
             }
+            routeTraffic.show(style, coordenadas, tramos, FLECHA_LAYER)
             if (!encuadrar) return@getStyle
 
             // Mostrar el recorrido completo

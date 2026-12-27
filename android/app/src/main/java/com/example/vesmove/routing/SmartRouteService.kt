@@ -1,6 +1,7 @@
 package com.example.vesmove.routing
 
 import com.example.vesmove.model.RouteData
+import com.example.vesmove.model.RouteTraffic
 import org.maplibre.android.geometry.LatLng
 import org.json.JSONObject
 import com.example.vesmove.config.ApiConfig
@@ -22,7 +23,13 @@ class SmartRouteService : RouteService {
             LatLng(p.getDouble(1), p.getDouble(0))
         }
         check(puntos.size >= 2) { "Geometría inválida" }
+        val source = when (ruta.optString("fuente_trafico", json.optString("fuente_trafico"))) {
+            "mixto" -> "Mapbox + estimación por horario"
+            "mapbox" -> "Mapbox · tráfico actual"
+            "sin_datos" -> "Sin datos de tráfico"
+            else -> "Estimación por horario"
+        }
         return RouteData(puntos, ruta.getDouble("distancia_m"), ruta.getDouble("tiempo_estimado_s"),
-            if (json.optString("fuente_trafico")=="mapbox") "Mapbox · tráfico actual" else "OSRM · estimación por horario")
+            source, RouteTraffic.read(ruta, puntos.size))
     }
 }

@@ -25,8 +25,8 @@ android {
         applicationId = "com.example.vesmove"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "2.0"
+        versionCode = 5
+        versionName = "2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,8 +35,8 @@ android {
         debug {
             // El modo USB solo se activa con -Pvesmove.local=true.
             val local = providers.gradleProperty("vesmove.local").orNull?.toBooleanStrict() ?: false
-            manifestPlaceholders["vesmoveLabel"] = if (local) "VesMove local" else "VesMove 2.0"
-            if (!local) applicationIdSuffix = ".online.v2"
+            manifestPlaceholders["vesmoveLabel"] = if (local) "VesMove local" else "VesMove 2.1"
+            if (!local) applicationIdSuffix = ".online.v21"
             if (local) {
                 buildConfigField("String", "TRAFFIC_URL", "\"http://127.0.0.1:8765\"")
             }

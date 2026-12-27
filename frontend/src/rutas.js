@@ -1,4 +1,5 @@
 import {api} from './sesion'
+import {nombreFuente} from './traficoRuta'
 import {horas,horaLima} from './trafico'
 export function diaLima() {
   const dia = new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',weekday:'short'}).format(new Date())
@@ -221,7 +222,7 @@ export async function calcularRutas(origen,destino,signal,slot=horaLima(),dia=di
     origen,destino,dia,slot,plan:r,distance:r.distancia_m,duration:r.tiempo_base_s,geometry:r.geometria,
     legs:[{steps:r.pasos?.length?r.pasos:[{geometry:r.geometria,duration:r.tiempo_base_s,distance:r.distancia_m,name:'Recorrido'}]}],
     duracionEstimada:r.tiempo_estimado_s,demora:r.demora_trafico_s,cobertura:r.cobertura_trafico_pct??0,
-    horaTrafico:horas[slot],fuente:datos.fuente_trafico==='mapbox'?'Mapbox · tráfico actual':r.fuente_ruta==='local'?'Simulación local':'OSRM · estimación por horario'
+    horaTrafico:horas[slot],fuente:nombreFuente(r,datos.fuente_trafico)
   }))
   if(!rutas.length) throw new Error('No encontramos una ruta transitable.')
   return rutas

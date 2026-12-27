@@ -8,10 +8,14 @@ from pyproj import Transformer
 from shapely import transform, unary_union
 from shapely.geometry import shape
 
+from engines.route_traffic import RoadIndex
+
 
 class ProfileEngine:
     def __init__(self, root, traffic):
         config = json.loads((root / 'data/config/traffic_profiles.json').read_text(encoding='utf-8'))
+        self.config = config
+        self.traffic = traffic
         features = json.loads((root / 'data/processed/tramos_dirigidos.geojson').read_text(encoding='utf-8'))['features']
         project = Transformer.from_crs(4326, 32718, always_xy=True).transform
 
@@ -19,6 +23,7 @@ class ProfileEngine:
             return 'pastor sevilla' in (feature['properties'].get('nombre') or '').lower()
 
         geometries = transform([shape(f['geometry']) for f in features], project, interleaved=False)
+        self.index = RoadIndex(project, geometries, [f['properties']['id'] for f in features])
         corridor = unary_union([g for f, g in zip(features, geometries) if main(f)]).buffer(300)
         self.edges = {}
         self.geometry = {}
@@ -35,12 +40,10 @@ class ProfileEngine:
         def profiles():
             for eid, group in self.edges.items():
                 base = traffic.reference(eid)
-                value = hashlib.sha256(eid.rsplit(':', 1)[0].encode()).hexdigest()
-                variation = (int(value[:8], 16) % 11 - 5) / 100
-                for day, factor in config['dias'].items():
-                    for hour, ratio in enumerate(config[group]):
-                        speed = base * min(1, max(.08, 1 - (1 - ratio) * factor + variation))
-                        yield eid, day, hour, round(speed, 2)
+                variation = self.variation(eid)
+                for day in config['dias']:
+                    for hour in range(24):
+                        yield eid, day, hour, self.speed(base, variation, group, day, hour)
 
         with closing(sqlite3.connect(traffic.db, timeout=20)) as db, db:
             db.execute("""CREATE TABLE IF NOT EXISTS traffic_profiles
@@ -48,3 +51,21 @@ class ProfileEngine:
                            PRIMARY KEY(edge_id,dia,hora))""")
             db.execute('DELETE FROM traffic_profiles')
             db.executemany('INSERT INTO traffic_profiles VALUES (?,?,?,?)', profiles())
+
+    def hourly(self, eid, day, hour):
+        """La navegación puede consultar una vía de VES sin ampliar la capa del simulador."""
+        group = self.edges.get(eid)
+        if not group:
+            kind = self.traffic.edges[eid]['tipo'].removesuffix('_link')
+            group = 'avenidas' if kind in ('motorway', 'trunk', 'primary', 'secondary', 'tertiary') else 'calles'
+        return self.speed(self.traffic.reference(eid), self.variation(eid), group, day, hour)
+
+    @staticmethod
+    def variation(eid):
+        value = hashlib.sha256(eid.rsplit(':', 1)[0].encode()).hexdigest()
+        return (int(value[:8], 16) % 11 - 5) / 100
+
+    def speed(self, base, variation, group, day, hour):
+        ratio = self.config[group][hour]
+        factor = self.config['dias'][day]
+        return round(base * min(1, max(.08, 1 - (1 - ratio)*factor + variation)), 2)

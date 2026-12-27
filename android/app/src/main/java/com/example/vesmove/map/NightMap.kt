@@ -25,5 +25,6 @@ fun Style.palette(night:Boolean) {
     getLayer("casing")?.setProperties(lineColor(color("#b6c1c5","#30373f")))
     getLayer("avenues")?.setProperties(lineColor(color("#fff2bb","#a6a79c")))
     getLayer("highlight")?.setProperties(lineColor(color("#007d85","#65eddb")))
-    getLayer("vesmove-route-layer")?.setProperties(lineColor(color("#1465db","#5be2df")))
+    if ((getLayer("vesmove-route-layer") as? org.maplibre.android.style.layers.LineLayer)?.lineWidth?.value == 6f)
+        getLayer("vesmove-route-layer")?.setProperties(lineColor(color("#1465db","#5be2df")))
 }

@@ -12,7 +12,7 @@ En Windows usa `gradlew.bat`. El APK se genera en `app/build/outputs/apk/debug/a
 
 En la carpeta que contiene ambos proyectos, ejecuta `python iniciar.py --android` con un emulador o teléfono conectado mediante USB. Comprueba `adb reverse --list`. El APK de depuración local usa la dirección `http://127.0.0.1:8765`. Para comprobar el servicio en el navegador, abre esa dirección en la computadora.
 
-El APK de depuración predeterminado se llama VesMove Online y conecta con https://vesmove-ecosistema.onrender.com. Se instala junto al APK local con el identificador com.example.vesmove.online. Para usar la red local por USB, compila con -Pvesmove.local=true. Puedes pasar las siguientes propiedades a Gradle al generar el APK.
+El APK de depuración predeterminado se llama VesMove 2.1 y conecta con https://vesmove-ecosistema.onrender.com. Se instala junto al APK local con el identificador com.example.vesmove.online.v21. Para usar la red local por USB, compila con -Pvesmove.local=true. Puedes pasar las siguientes propiedades a Gradle al generar el APK.
 
 | Propiedad | Uso |
 | --- | --- |
@@ -36,3 +36,8 @@ Usa Android 8 o posterior. Para las pruebas de GPS utiliza ubicaciones simuladas
 8. Desconecta la red después de iniciar la reproducción y termina el recorrido. Vuelve a conectar el teléfono y abre el historial de esa cuenta. Comprueba que se sincroniza una sola vez.
 
 La sesión en memoria conserva el recorrido al rotar. Tras la terminación del proceso Android puede restaurar los puntos y semáforos del estado guardado. Para volver a navegar hay que calcular de nuevo la ruta.
+
+
+## Prueba de tráfico mixto
+
+En Navegación elige dos puntos de Villa El Salvador. Revisa la duración y las proporciones en Ruta encontrada. Si una fuente carece de cobertura, su porcentaje se omite. Una línea continua en color indica Mapbox y una discontinua indica un perfil horario. Los tramos sin datos se ven grises. Cambia el tema, gira la pantalla y recalcula. Comprueba que los colores sigan la ruta nueva y desaparezcan al quitarla. Al simular deben conservarse los controles de reproducción y los semáforos.

@@ -1,5 +1,6 @@
 from datetime import datetime
 from engines import mapbox_live
+from engines.route_traffic import NavigationProfiles
 from typing import Literal
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException
@@ -46,12 +47,12 @@ def install_routes(app):
         hour=h if body.hora is None else body.hora
         minute=m if body.hora is None else body.minuto
         o,d=body.origen,body.destino
+        estimates = NavigationProfiles(app.state.profiles, day, hour, minute)
         if body.hora is None and body.dia is None:
-            live=mapbox_live.current(o,d)
+            live=mapbox_live.current(o,d,estimates)
             if live:
                 return dict(live,dia=day,hora=hour,minuto=minute)
         try:
-            estimates=speeds(app,day,hour,minute)
             result=app.state.routing.optimize((o.lon,o.lat),(d.lon,d.lat),estimates)
             result.update(dia=day,hora=hour,minuto=minute)
             return result

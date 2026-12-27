@@ -6,6 +6,7 @@ import { guardarViaje } from './sesion'
 import { buscarLugares, calcularRutas, diaLima, coordenadas, distanciaAlTramo, nombreLugar, ubicacionActual, lugaresDirectos, destinoDeLugar } from './rutas'
 import { sugerirHora } from './estimarTrafico'
 import { horas, horaLima } from './trafico'
+import { coberturaRuta, niveles, trazosRuta } from './traficoRuta'
 import './AsistenteRutas.css'
 
 const api = ""
@@ -62,6 +63,31 @@ function resumenRuta(ruta) {
   return `${formatoKm.format(ruta.distance / 1000)} km · ${Math.max(1, Math.round((ruta.duracionEstimada ?? ruta.duration) / 60))} min estimados`
 }
 
+function duracionBreve(segundos) {
+  const total = Math.max(1, Math.round(segundos))
+  const min = Math.floor(total / 60)
+  const seg = total % 60
+  return [min && min + ' min', seg && seg + ' s'].filter(Boolean).join(' ')
+}
+
+function LeyendaRuta({ plan }) {
+  const fuentes = coberturaRuta(plan)
+  if (!fuentes.length) return null
+  return <section className="vm-cobertura" aria-label="Tráfico por tramo">
+    <strong>Tráfico por tramo</strong>
+    {fuentes.map(({ id, nombre, porcentaje }) =>
+      <span className="vm-fuente" key={id}>
+        <i aria-hidden="true" className={'vm-' + id} />
+        {nombre}<b>{porcentaje.toLocaleString('es-PE')} %</b>
+      </span>)}
+    {plan.sin_datos_pct !== 100 && <small className="vm-niveles">
+      {Object.entries(niveles).filter(([id]) => id !== 'desconocido').map(([id, [etiqueta, color]]) =>
+        <span key={id}><i style={{ backgroundColor: color }} aria-hidden="true" />{etiqueta}</span>)}
+    </small>}
+    {plan.cobertura_horaria_pct > 0 && <small>Las líneas discontinuas muestran estimaciones según el día y la hora de Lima.</small>}
+  </section>
+}
+
 function prepararHistorial(mensajes, nuevo, destinoActual, ruta) {
   const recientes = mensajes.filter(mensaje => mensaje !== bienvenida).slice(-7)
   while (recientes[0]?.role === 'assistant') recientes.shift()
@@ -85,7 +111,11 @@ function consultarRecorrido(mensaje, ruta, lugar, sugerencia) {
   if (!ruta || !lugar) return 'Primero elige un destino para calcular la ruta.'
   const resumen = `Recorrido total a ${nombreLugar(lugar)} · ${resumenRuta(ruta)}.`
   if (tiempo.test(pregunta)) return resumen
-  if (ruta.fuente?.startsWith('Mapbox'))return resumen+' Tiempo estimado con tráfico actual de Mapbox.'
+  if (ruta.plan?.tramos_trafico?.length) {
+    const desglose = coberturaRuta(ruta.plan).map(f => f.nombre+' '+f.porcentaje.toLocaleString('es-PE')+' %')
+    return resumen + ' ' + desglose.join(' · ') + '.'
+  }
+  if (ruta.fuente?.startsWith('Mapbox')) return resumen+' Tiempo estimado con tráfico actual de Mapbox.'
   if (!ruta.cobertura || !ruta.horaTrafico) return resumen + ' Faltan datos para comparar horarios.'
   const demora = Math.round(ruta.demora / 60)
   const estimacion = ` A las ${ruta.horaTrafico}, la simulación estima ${demora} min adicionales en los tramos cubiertos.`
@@ -131,6 +161,13 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
   const historialRef = useRef(null)
   const campoRef = useRef(null)
   const activa = rutas[indice]
+  const opcionesRef = useRef(null)
+  useEffect(() => {
+    const opciones = opcionesRef.current
+    if (!abierto || !opciones || chat || navegando || alSimular) return
+    const panel = opciones.closest('.vm-rutas-panel')
+    if (panel) panel.scrollTop += opciones.getBoundingClientRect().top - panel.getBoundingClientRect().top - 54
+  }, [rutas, abierto, chat, navegando, alSimular])
 
   function limpiarRecorrido() {
     solicitudRef.current?.abort()
@@ -183,12 +220,29 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
   useEffect(() => {
     const mapa = mapaRef.current
     if (!mapa || !activa) return
+    const trazos = trazosRuta(activa.plan)
     const capas = L.featureGroup(rutas.map((ruta, i) => L.geoJSON(ruta.geometry, {
       interactive: false,
-      style: { color: i === indice ? '#00797b' : '#7461bd', opacity: i === indice ? 1 : .65,
-        weight: i === indice ? 7 : 4, dashArray: i === indice ? undefined : '7 7' },
+      style: i === indice
+        ? {color: trazos.length ? '#233f59' : '#00797b', weight: trazos.length ? 9 : 7}
+        : {color:'#7461bd', opacity:.65, weight:4},
     }))).addTo(mapa)
     capas.getLayers()[indice].bringToFront()
+    for (const { lineas, nombre, color, fuente } of trazos) {
+      L.polyline(lineas, {
+        color, weight: 6, dashArray: fuente === 'horario' ? '10 6' : undefined,
+        lineCap: 'butt', smoothFactor: 0, bubblingMouseEvents: false,
+      }).bindTooltip(nombre, { sticky: true }).addTo(capas)
+    }
+    if (trazos.length) {
+      const linea = activa.geometry.coordinates
+      const agregarPin = (punto, etiqueta, clase) => {
+        const icon = L.divIcon({className:'vm-ruta-pin ' + clase, html:etiqueta, iconSize:[24,24], iconAnchor:[12,12]})
+        L.marker([punto[1],punto[0]], {icon, title: clase === 'inicio' ? 'Origen' : 'Destino'}).addTo(capas)
+      }
+      if (!puntoElegido && !navegando) agregarPin(linea[0], 'A', 'inicio')
+      agregarPin(linea.at(-1), 'B', 'fin')
+    }
     function encuadrar() {
       if (!navegando) mapa.fitBounds(capas.getBounds(), { padding: [28, 28], maxZoom: 17, animate: false })
     }
@@ -198,7 +252,7 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
       mapa.off('resize', encuadrar)
       capas.remove()
     }
-  }, [mapaRef, rutas, indice, activa, navegando])
+  }, [mapaRef, rutas, indice, activa, navegando, puntoElegido])
 
   function fijarOrigen(lat, lng, precision = null) {
     limpiarRecorrido()
@@ -467,7 +521,7 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
   const [horarioSugerido, setHorarioSugerido] = useState(null)
 
   useEffect(() => {
-    if (!activa?.horaTrafico) return
+    if (!activa?.horaTrafico || activa.plan?.fuente_ruta === 'mapbox') return
     const solicitud = new AbortController()
     sugerirHora(activa, horas.indexOf(activa.horaTrafico), solicitud.signal)
       .then(recomendacion => {
@@ -553,7 +607,7 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
       setIndice(0)
       setRutas(nuevas)
       const elegida = nuevas[0]
-      const hora = elegida.horaTrafico ? `Simulación de las ${elegida.horaTrafico}` : 'Tiempo base sin datos de tráfico'
+      const hora = elegida.fuente + ' · ' + elegida.horaTrafico
       setMensajes(actuales => [...actuales.slice(-8), {
         role: 'assistant', content: `${hora} · ${resumenRuta(elegida)}.`,
       }])
@@ -649,7 +703,10 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
             {horas.map((hora, i) => <option key={hora} value={i}>{hora}</option>)}
           </select>
         </label>
-        {!alSimular && !navegando && <small>Compara horarios. Al navegar se usará la hora actual de Lima.</small>}
+        {!alSimular && !navegando && <div className="vm-hora-actual">
+          <button type="button" disabled={ocupado} onClick={() => cambiarHora(horaLima(), diaLima())}>Salir ahora</button>
+          <small>Usa el tráfico disponible. Para otra hora verás estimaciones.</small>
+        </div>}
         {chat && <form className="vm-rutas-form" onSubmit={enviar}>
           <input ref={campoRef} aria-label="Mensaje al asistente" placeholder="Escribe adónde quieres ir"
             maxLength={600} value={texto} onChange={evento => setTexto(evento.target.value)} />
@@ -706,7 +763,7 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
             {nombreLugar(lugar)}
           </button>)}
         </div>}
-        {!!rutas.length && <section className="vm-rutas-opciones" aria-label="Alternativas">
+        {!!rutas.length && <section ref={opcionesRef} className="vm-rutas-opciones" aria-label="Alternativas">
           <strong>{destino}</strong>
           <p className="vm-comparacion" role="status">
             {rutas.length>1 ? "La primera ruta tiene el menor tiempo estimado." : "Hay un recorrido disponible."}
@@ -714,12 +771,16 @@ function AsistenteConSesion({ usuario, enMapa, mapaRef, alBuscarRuta, abierto, c
           </p>
           {rutas.map((ruta, i) => <button key={i} disabled={ocupado || navegando}
             aria-pressed={i === indice} onClick={() => setIndice(i)}>
-            {i ? `Alternativa ${i}` : 'Ruta sugerida'} · {resumenRuta(ruta)}
-            <small>{ruta.cobertura > 0
+            {i ? `Alternativa ${i}` : 'Ruta sugerida'} · {formatoKm.format(ruta.distance / 1000)} km · {duracionBreve(ruta.duracionEstimada)}
+            {ruta.plan?.tramos_trafico?.length ? <small className="vm-ruta-dato">
+              {ruta.fuente}{i > 0 && Math.round(ruta.duracionEstimada) > Math.round(rutas[0].duracionEstimada) &&
+                ' · +' + duracionBreve(Math.round(ruta.duracionEstimada) - Math.round(rutas[0].duracionEstimada))}
+            </small> : <small>{ruta.cobertura > 0
               ? ` · +${Math.round(ruta.demora / 60)} min estimados · Cobertura ${ruta.cobertura < 1 ? '<1' : Math.round(ruta.cobertura)} %`
-              : ' · Sin cobertura horaria'}</small>
+              : ' · Sin cobertura horaria'}</small>}
           </button>)}
-          <small>{activa.fuente} · {activa.horaTrafico}. {rutas.length===1 && 'Solo hay una ruta disponible.'}</small>
+          <LeyendaRuta plan={activa.plan} />
+          {!activa.plan?.tramos_trafico?.length && <small>{activa.fuente} · {activa.horaTrafico}. {rutas.length===1 && 'Solo hay una ruta disponible.'}</small>}
           {recomendacion && <p className="vm-rutas-recomendacion" role="status">
             Si puedes salir a las <strong>{recomendacion.hora}</strong>, esta ruta podría tomar
             unos <strong>{recomendacion.ahorro} min menos</strong> según los horarios de VesMove.

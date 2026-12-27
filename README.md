@@ -1,4 +1,4 @@
-# VesMove 2.0 · Web y Android
+# VesMove 2.1 · Web y Android
 
 [Inicio](https://vesmove-ecosistema.onrender.com/#inicio) · [Mapa](https://vesmove-ecosistema.onrender.com/#mapa) · [Configuración de Supabase](SUPABASE.md)
 
@@ -17,7 +17,7 @@ La portada React y la aplicación nativa de Android comparten la API de FastAPI.
 - `frontend` contiene la página principal basada en la versión de Vite. Para desarrollarla, inicia la API en el puerto 8765 y ejecuta `npm ci` y `npm run dev` desde esa carpeta. Abre `http://localhost:5173/#inicio`.
 - `npm run build` genera la web en `cloud/site`. Publica esa carpeta junto con las fuentes para que Render sirva directamente el resultado. Revisa los cambios antes de subirlos. Toda variable VITE se considera pública.
 - `cloud/server` y `cloud/engines` contienen la API y los cálculos. La carpeta histórica `cloud/web` conserva los catálogos y la versión previa. El sitio prioritario es `cloud/site`.
-- `android` contiene el proyecto Kotlin para Android Studio. La compilación de prueba en línea se instala con el nombre VesMove 2.0 y un identificador independiente. Las cuentas y los viajes ya sincronizados están asociados al servidor.
+- `android` contiene el proyecto Kotlin para Android Studio. La compilación de prueba en línea se instala con el nombre VesMove 2.1 y un identificador independiente. Las cuentas y los viajes ya sincronizados están asociados al servidor.
 - Excluye de Git las contraseñas, claves privadas, archivos de entorno, APK, firmas, sesiones y bases locales.
 
 ## Acceso compartido
@@ -28,7 +28,19 @@ Las cuentas anteriores pueden seguir iniciando sesión con su contraseña de Ves
 
 ## Tráfico y alcance
 
-Las consultas con salida ahora usan Mapbox Directions con tráfico si el servidor tiene un token y los tramos cuentan con datos. Cuando falta cobertura o falla la solicitud, se comparan alternativas de OSRM con los perfiles de VesMove. Cada respuesta indica su fuente. La capa de colores del simulador representa perfiles sintéticos por día y hora para las vías dentro del corredor de 300 m de la avenida Mariano Pastor Sevilla. El verde indica tránsito fluido, el naranja indica tránsito moderado y el rojo indica tránsito lento.
+En **Navegación**, pulsa **Salir ahora** para actualizar el día y la hora de Lima. Al elegir otra hora, el cálculo usa los perfiles estimados. Las rutas se ordenan por tiempo final y cualquier cambio de alternativa actualiza las líneas y el desglose de cobertura por distancia.
+
+| Marca en la ruta | Significado |
+| --- | --- |
+| Continua en color | Congestión disponible en Mapbox Directions. Un cero indica tráfico libre. |
+| Discontinua en color | Estimación sintética de VesMove según el día y la franja de media hora. |
+| Gris | Falta una observación y una coincidencia local fiable. Se conserva el tiempo del enrutador. |
+
+El verde indica tráfico fluido, el naranja moderado, el rojo lento y el granate muy lento. El violeta identifica las alternativas en la web. La capa de calles del simulador sigue limitada al corredor de 300 m de la avenida Mariano Pastor Sevilla y utiliza únicamente perfiles simulados.
+
+Para salidas actuales se solicita una sola respuesta a Mapbox con distancias, duraciones y congestión por segmento. Cuando falta el nivel de congestión, el servidor busca una vía local a un máximo de 12 m del punto medio, comprobando el sentido y descartando coincidencias ambiguas. En toda Villa El Salvador se consultan los perfiles horarios bajo demanda. Se conserva el tiempo de cada tramo cubierto. En un hueco con perfil solo se añade la diferencia positiva entre el tiempo estimado local y la duración de ese tramo en el proveedor. Así se conservan las maniobras y se evita sumar la misma demora dos veces. Es un modelo experimental conservador que puede sobreestimar los tiempos. Si no hay cobertura de Mapbox en ninguna alternativa, falta el token o hay un fallo de red, se usa OSRM con estimaciones horarias locales.
+
+En `POST /routes/optimize`, omite `dia` y `hora` para salir ahora. Cada ruta incluye `tramos_trafico` con índices de vértices `desde` y `hasta` inclusivos, `fuente` y `estado`. Los porcentajes de distancia se llaman `cobertura_mapbox_pct`, `cobertura_horaria_pct` y `sin_datos_pct`. Para el origen del cálculo consulta `rutas[i].fuente_trafico`. El campo global anterior se mantiene para los clientes 2.0. En `/health` los indicadores de tráfico describen la configuración. La cobertura efectiva depende de cada consulta. La clave `VESMOVE_MAPBOX_TOKEN` se configura solo en el servidor.
 
 El tiempo sirve para comparar las alternativas disponibles. Depende de la cobertura, los mapas y el GPS. Para uso masivo revisa los límites de Render, Mapbox, OSRM, las teselas de OpenStreetMap y el correo de Supabase. Antes de una distribución general valida la app en dispositivos y haz pruebas de carga.
 
@@ -39,7 +51,7 @@ Usa Python 3.12 y Android SDK Platform Tools. Para la primera instalación neces
 1. Descomprime el paquete. Abre una terminal en la carpeta que contiene `iniciar.py`.
 2. Para la web sola, ejecuta `python iniciar.py` y abre **http://127.0.0.1:8765** en un navegador con WebGL. En macOS o Linux puedes usar `python3` y en Windows `py -3.12`.
 3. Para añadir Android, conecta un dispositivo Android 8 o posterior con depuración USB autorizada o inicia un emulador. Con un único dispositivo en `adb devices`, ejecuta `python iniciar.py --android` en lugar del paso anterior. Si el servidor ya está activo, basta con ejecutar `adb reverse tcp:8765 tcp:8765` en otra terminal.
-4. Instala el APK de prueba con `adb install -r VesMove-local.apk` en una segunda terminal abierta en la carpeta descomprimida. También puedes compilar el código como se indica más abajo. El APK local depende de la conexión USB o el emulador y del servidor de la computadora. Repite el comando de redirección si desconectas el teléfono.
+4. Si descargas el código de GitHub, primero compila la versión local como se indica más abajo. Instala el APK de prueba con `adb install -r VesMove-local.apk` en una segunda terminal abierta en la carpeta descomprimida. También puedes compilar el código como se indica más abajo. El APK local depende de la conexión USB o el emulador y del servidor de la computadora. Repite el comando de redirección si desconectas el teléfono.
 5. Registra un correo en la web y usa **Iniciar sesión** con el mismo correo en Android. En desarrollo sin Supabase Auth, el registro local crea la cuenta y abre la sesión. Una segunda cuenta debe tener un historial vacío.
 
 El lanzador crea un entorno aislado en `cloud/.venv`. Para actualizar las dependencias usa `python iniciar.py --actualizar`. Para detener el servicio pulsa Ctrl+C. La base permanece en `cloud/data/storage/vesmove.sqlite3`. En caso de conflicto con la firma de un APK anterior, usa la misma clave que lo firmó o un dispositivo de prueba distinto. Desinstalar una app elimina sus datos locales.
@@ -77,7 +89,7 @@ bash gradlew -Pvesmove.local=true :app:assembleDebug :app:testDebugUnitTest :app
 bash gradlew -Pvesmove.trafficUrl=https://tu-servidor.example :app:assembleDebug
 ```
 
-En Windows usa `gradlew.bat`. El resultado se genera en `app/build/outputs/apk/debug/app-debug.apk`. Usa el primer comando para el APK local y el segundo para un servidor HTTPS que ya tenga esta versión de la API. El APK de depuración no es una versión firmada para distribución en tiendas. En depuración se utiliza el servidor de Render por defecto y la aplicación se llama VesMove 2.0. Para usar USB, compila con -Pvesmove.local=true. La opción local solo se aplica a depuración. Las configuraciones de producción deben usar HTTPS. Para producción configura explícitamente `vesmove.trafficUrl` o actualiza el servicio histórico de Render.
+En Windows usa `gradlew.bat`. El resultado se genera en `app/build/outputs/apk/debug/app-debug.apk`. Usa el primer comando para el APK local y el segundo para un servidor HTTPS que ya tenga esta versión de la API. El APK de depuración no es una versión firmada para distribución en tiendas. En depuración se utiliza el servidor de Render por defecto y la aplicación se llama VesMove 2.1. Para usar USB, compila con -Pvesmove.local=true. La opción local solo se aplica a depuración. Las configuraciones de producción deben usar HTTPS. Para producción configura explícitamente `vesmove.trafficUrl` o actualiza el servicio histórico de Render.
 
 ## Contrato y pruebas
 
