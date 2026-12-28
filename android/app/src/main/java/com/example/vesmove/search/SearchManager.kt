@@ -8,7 +8,7 @@ import com.example.vesmove.model.SearchResult
 import org.maplibre.android.geometry.LatLng
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
-import java.text.Normalizer
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.util.Locale
 import org.json.JSONArray
 import kotlin.math.*
@@ -22,9 +22,25 @@ class SearchManager(context: Context) {
     private var solicitudActual = 0L
     private var tarea: Future<*>? = null
     private var cerrado = false
-    private fun normalizar(s: String) = Normalizer.normalize(s.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").replace(Regex("[^a-z0-9]+"), " ").trim()
-        .replace(Regex("^(av|avenida|calle|jr|jiron|pasaje|psje) +"), "")
+    private fun normalizar(s: String) = normalizePlace(s)
+    private val districts by lazy {
+        contexto.assets.open("distritos-lima.geojson").bufferedReader().use { LimaCatalog.parse(it.readText()) }
+    }
+    fun listDistricts(callback:(List<District>)->Unit) {
+        ejecutor.submit {
+            val data = districts
+            handler.post { if (!cerrado) callback(data) }
+        }
+    }
+    private fun photon(text:String):List<Pair<Int,SearchResult>> {
+        val url = "https://photon.komoot.io/api/".toHttpUrl().newBuilder()
+            .addQueryParameter("q", text).addQueryParameter("limit","8")
+            .addQueryParameter("bbox",with(LimaCatalog) { "$WEST,$SOUTH,$EAST,$NORTH" }).build()
+        val req=okhttp3.Request.Builder().url(url).header("User-Agent","VesMove/2.2 (Android)").build()
+        return sharedClient.newCall(req).execute().use { response ->
+            if (!response.isSuccessful) emptyList() else LimaCatalog.parsePhoton(response.body?.string() ?: "{}")
+        }
+    }
     private val calles by lazy {
         try {
             val a = JSONArray(contexto.assets.open("vesmove_calles.json").bufferedReader().use { it.readText() })
@@ -69,7 +85,7 @@ class SearchManager(context: Context) {
     )
     private fun metros(a: LatLng,b: LatLng): Double = hypot((a.latitude-b.latitude)*111320, (a.longitude-b.longitude)*108800)
     fun invalidar() { solicitudActual++; tarea?.cancel(true); tarea = null }
-    fun buscar(texto: String, onSuccess: (List<SearchResult>) -> Unit, onError: (String) -> Unit) {
+    fun buscar(texto: String, confirmar: Boolean, onSuccess: (List<SearchResult>) -> Unit, onError: (String) -> Unit) {
         if (cerrado) return
         invalidar()
         val id = solicitudActual
@@ -80,8 +96,13 @@ class SearchManager(context: Context) {
         if (q.length < 2) { onSuccess(emptyList()); return }
         tarea = ejecutor.submit {
             try {
+                val zonas = LimaCatalog.districts(districts, consulta)
+                if (zonas.firstOrNull()?.first == -4) {
+                    handler.post { if(!cerrado && id==solicitudActual) onSuccess(zonas.map { it.second }) }
+                    return@submit
+                }
                 val establecimientos = poiManager.buscar(listOf(original, q).distinct(), ::puntuacion)
-                val locales = (establecimientos + calles.mapNotNull { r -> puntuacion(q,r.nombre)?.let { it to r } })
+                val locales = (zonas + establecimientos + calles.mapNotNull { r -> puntuacion(q,r.nombre)?.let { it to r } })
                     .sortedBy { it.first }
                 fun combinar(remotos: List<Pair<Int,SearchResult>>): List<SearchResult> {
                     val salida = mutableListOf<SearchResult>()
@@ -96,51 +117,38 @@ class SearchManager(context: Context) {
                 if (inicial.isNotEmpty()) handler.post { if (!cerrado && id == solicitudActual) onSuccess(inicial) }
                 if (Thread.currentThread().isInterrupted) return@submit
                 // Una coincidencia exacta de establecimiento no depende de Geocoder.
-                if (establecimientos.any { it.first == 0 }) return@submit
-                // Consultar nombre oficial y sigla; conservar únicamente coincidencias.
-                @Suppress("DEPRECATION")
-                fun consultar(nombre: String) = runCatching {
-                    Geocoder(contexto).getFromLocationName(
-                        "$nombre, Villa El Salvador, Lima, Perú", 30,
-                        -12.30, -77.02, -12.15, -76.85
-                    ).orEmpty()
-                }.getOrNull()
-                val shared=runCatching {
-                    val uri="/places?q="+android.net.Uri.encode(expandida)
-                    val req=com.example.vesmove.account.AccountStore.api.request(uri,null)
-                    val rows=sharedClient.newCall(req).execute().use { JSONArray(it.body?.string()?:"[]") }
-                    List(rows.length()){i->
-                        val row=rows.getJSONObject(i)
-                        1 to SearchResult(row.getString("name"),"Villa El Salvador · VesMove",
-                            LatLng(row.getDouble("lat"),row.getDouble("lon")))
+                if (!confirmar && establecimientos.any { it.first == 0 }) return@submit
+                // La sugerencia nativa se limita a la ventana de Lima. La búsqueda explícita
+                // también puede resolver direcciones mediante Photon, igual que en la web.
+                val externos = mutableListOf<Pair<Int,SearchResult>>()
+                if (confirmar) {
+                    externos += runCatching { photon(expandida) }.getOrDefault(emptyList())
+                    if (Thread.currentThread().isInterrupted) return@submit
+                    if (externos.isNotEmpty()) handler.post {
+                        if (!cerrado && id == solicitudActual) onSuccess(combinar(externos))
                     }
-                }.getOrDefault(emptyList())
-                if(shared.isNotEmpty()) {
-                    val index=combinar(shared)
-                    handler.post { if(!cerrado && id==solicitudActual)onSuccess(index) }
-                    return@submit
                 }
-                val consultas = listOf(expandida, consulta).distinct()
-                val respuestas = consultas.map { consultar(it) }
-                val remotos = if (respuestas.all { it == null }) null else respuestas.filterNotNull().flatten()
-                val externos = remotos.orEmpty().mapNotNull { a ->
-                    if (!a.hasLatitude() || !a.hasLongitude() || a.latitude !in -12.30..-12.15 || a.longitude !in -77.02..-76.85) return@mapNotNull null
+                @Suppress("DEPRECATION")
+                val remotos = runCatching {
+                    if(!Geocoder.isPresent()) return@runCatching null
+                    val suffix=if (q.endsWith(" lima")) ", Perú" else ", Lima, Perú"
+                    Geocoder(contexto, Locale.forLanguageTag("es-PE")).getFromLocationName(
+                        expandida + suffix, 12, LimaCatalog.SOUTH, LimaCatalog.WEST, LimaCatalog.NORTH, LimaCatalog.EAST
+                    )
+                }.getOrNull()
+                if (Thread.currentThread().isInterrupted) return@submit
+                val direcciones = remotos.orEmpty().mapNotNull { a ->
+                    if (!a.hasLatitude() || !a.hasLongitude() || !LimaCatalog.inArea(a.latitude,a.longitude)) return@mapNotNull null
                     val direccion = a.getAddressLine(0).orEmpty()
-                    val zona = normalizar(listOfNotNull(a.locality,a.subLocality,a.subAdminArea,direccion).joinToString(" "))
-                    if (!zona.contains("villa el salvador")) return@mapNotNull null
-                    val candidatos = listOfNotNull(a.featureName, a.premises, a.thoroughfare, direccion.substringBefore(','))
-                    val nombre = candidatos.filter { it.isNotBlank() }.mapNotNull candidato@ { n ->
-                        val score = if (original in alias) {
-                            val norm = normalizar(n)
-                            if (norm == original || norm == q || norm.startsWith("$q ") || norm.startsWith("$original ")) 0 else return@candidato null
-                        } else puntuacion(q,n) ?: return@candidato null
-                        score to n
-                    }.minByOrNull { it.first } ?: return@mapNotNull null
-                    nombre.first to SearchResult(alias[original] ?: nombre.second, direccion.ifBlank { "Villa El Salvador · Geocoder" }, LatLng(a.latitude,a.longitude))
+                    val title = listOfNotNull(a.premises, a.featureName, a.thoroughfare, direccion.substringBefore(','))
+                        .firstOrNull { it.isNotBlank() && it.any(Char::isLetter) } ?: return@mapNotNull null
+                    val detalle = listOfNotNull(a.thoroughfare,a.subLocality,a.locality).distinct().joinToString(", ")
+                    val score = puntuacion(q,title) ?: puntuacion(q,"$title $direccion $detalle") ?: 3
+                    score to SearchResult(title, direccion.ifBlank { detalle.ifBlank { "Lima, Perú" } }, LatLng(a.latitude,a.longitude))
                 }
-                val resultados = combinar(externos)
+                val resultados = combinar(externos + direcciones)
                 handler.post { if (!cerrado && id == solicitudActual) {
-                    if (resultados.isEmpty() && remotos == null) onError("Buscador externo no disponible; sin coincidencias locales")
+                    if (resultados.isEmpty() && remotos == null) onError("Pulsa Buscar para consultar más lugares en Lima o elige el punto en el mapa.")
                     else onSuccess(resultados)
                 } }
             } catch (e: Exception) {

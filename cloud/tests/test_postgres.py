@@ -47,3 +47,8 @@ def test_postgres(tmp_path):
     with TestClient(create_app(db_path=tmp_path/"new.sqlite",postgres_url=url)) as c:
         assert len(c.get("/history?kind=simulated",headers=headers).json()["items"])==1
         c.request("DELETE",endpoint,json={},headers=headers).raise_for_status()
+        from server.identity import reserve_mail
+        from types import SimpleNamespace
+        req = SimpleNamespace(app=c.app)
+        assert reserve_mail(req,credentials["email"]) == 0
+        assert 0 < reserve_mail(req,credentials["email"]) <= 60

@@ -17,8 +17,9 @@ export async function api(path, body, signal, method = body ? 'POST' : 'GET') {
   const res = await fetch(path, { method, signal, credentials:'same-origin', headers,
     body: body ? JSON.stringify(body) : undefined })
   const data = await res.json().catch(()=>null)
+  if (path==='/auth/login' && res.status===403 && data?.pending===true) return data
   if (!res.ok || !data) {
-    if (res.status===401 && cuenta && !path.startsWith('/auth/login')) emitir(null,'SIGNED_OUT',false)
+    if (res.status===401 && cuenta && !['/auth/login','/auth/confirm','/auth/exchange'].includes(path)) emitir(null,'SIGNED_OUT',false)
     throw new Error(data?.detail || 'No se pudo conectar con VesMove. Intenta de nuevo.')
   }
   return data
@@ -50,33 +51,41 @@ async function proveedor() {
     storageKey:'vm-auth-2',autoRefreshToken:false,detectSessionInUrl:false}})
   return externo
 }
-async function intercambiar(session, reset=false) {
+async function intercambiar(session, reset=false, google=false) {
   if (!session) throw new Error('Abre un enlace de acceso válido en este navegador.')
-  const user=await api('/auth/exchange',{token:session.access_token,reset})
-  await externo.auth.signOut({scope:'local'}).catch(()=>{})
-  emitir(user,'SIGNED_IN')
+  try {
+    const user=await api('/auth/exchange',{token:session.access_token,reset,google})
+    emitir(user,'SIGNED_IN')
+  } finally {
+    await externo.auth.signOut({scope:'local'}).catch(()=>{})
+  }
 }
 let retorno
 export function procesarRetorno() {
   return retorno ??= (async()=>{
     const url=new URL(location.href)
     const code=url.searchParams.get('code')
-    if (!code) {
-      if (/^#(access_token|error)=/.test(location.hash) || url.searchParams.has('error')) {
-        const error=location.hash.startsWith('#access_token=')
-        history.replaceState(null,'','/#inicio')
-        return error ? 'Correo confirmado. Inicia sesión.' : 'No se pudo verificar el enlace. Solicita otro o inténtalo de nuevo.'
-      }
-      return
-    }
+    const hash=new URLSearchParams(url.hash.slice(1))
+    const failed=hash.has('error')||url.searchParams.has('error')
+    if (!code && !hash.has('access_token') && !failed) return
     history.replaceState(null,'','/#inicio')
+    if (failed) return 'El enlace venció o el acceso se canceló. Inténtalo de nuevo.'
+    if (!code) {
+      if(['signup','email'].includes(hash.get('type'))) {
+        try {
+          const result=await api('/auth/confirm',{token:hash.get('access_token')})
+          if (result.confirmed) return 'Correo confirmado. Ya puedes iniciar sesión en la web o en Android.'
+        } catch { /* El enlace no basta para dar por confirmada una dirección. */ }
+      }
+      return 'Inicia sesión para comprobar tu cuenta. Si el enlace venció, pide otro.'
+    }
+    const modo=localStorage.getItem('vm-retorno')
+    localStorage.removeItem('vm-retorno')
     const client=await proveedor()
     const {data,error}=await client.auth.exchangeCodeForSession(code)
     if (error) throw new Error('Abre el enlace en el navegador donde lo solicitaste o pide otro.')
-    const modo=localStorage.getItem('vm-retorno')
-    localStorage.removeItem('vm-retorno')
     if (modo==='recuperar') return 'nueva'
-    await intercambiar(data.session)
+    await intercambiar(data.session,false,modo==='android'||modo==='mapa')
     location.hash=modo==='android'?'android':'mapa'
   })()
 }
@@ -88,13 +97,14 @@ export const auth = {
   },
   async signInWithPassword(body) {
     const user=await api('/auth/login',body)
+    if (user.pending) return {data:user}
     emitir(user,'SIGNED_IN')
     return {data:cuenta}
   },
   async signUp(body) {
     const user=await api('/auth/register',body)
     if(!user.pending) emitir(user,'SIGNED_IN')
-    return {data:{session: user.pending ? null : cuenta}}
+    return {data:user.pending ? user : {session:cuenta}}
   },
   async resend({email}) {return {data:await api('/auth/resend',{email})}},
   async signOut({scope}) {
@@ -104,7 +114,9 @@ export const auth = {
   },
   async signInWithOAuth({provider}) {
     localStorage.setItem('vm-retorno',location.hash==='#android'?'android':'mapa')
-    return (await proveedor()).auth.signInWithOAuth({provider,options:{redirectTo:location.origin+'/'}})
+    return (await proveedor()).auth.signInWithOAuth({provider,options:{
+      redirectTo:location.origin+'/',scopes:'openid email profile',queryParams:{prompt:'select_account'}
+    }})
   },
   async resetPasswordForEmail(email) {
     localStorage.setItem('vm-retorno','recuperar')

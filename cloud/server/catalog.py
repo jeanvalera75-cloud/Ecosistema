@@ -55,9 +55,10 @@ def construir_catalogo():
         props = distrito['properties']
         if str(props['IDPROV']) != '1501':
             continue
-        nombre = props['NOMBDIST'].title()
+        nombre = props['NOMBDIST']
         codigo = str(props['IDDIST'])
-        item = dict(tipo='distrito', nombre=nombre, codigo=codigo, clave=normalizar(nombre))
+        item = dict(tipo='distrito', nombre=nombre, codigo=codigo, clave=normalizar(nombre),
+                    alias=list(map(normalizar, props.get('alias', []))), lat=props['lat'], lon=props['lon'])
         catalogo['distritos'].append(item)
         detalles['distritos'][codigo] = dict(item, limite=distrito)
 
@@ -123,7 +124,7 @@ def indice():
         for name,lat,lon,*rest in json.loads((root/'web'/f'vesmove_{kind}.json').read_text()):
             key=normalizar(name)
             if key and key not in places:
-                places[key]=dict(name=name, lat=lat, lon=lon, tipo=kind)
+                places[key]=dict(name=name, lat=lat, lon=lon, tipo=kind, zona='Villa El Salvador')
     return places
 
 
@@ -131,8 +132,19 @@ def indice():
 def places(q:str=Query(min_length=2,max_length=200)):
     term=normalizar(q)
     if not term: return []
-    return [indice()[k] for k in sorted((k for k in indice() if term in k),
-            key=lambda k:(k!=term,not k.startswith(term),len(k),k))[:8]]
+    results=[]
+    # Only match whole districts here. A partial name must not hide an address or place.
+    term_d = re.sub(r'^distrito de ', '', term)
+    term_d = re.sub(r',\s*lima(?:,\s*peru)?$', '', term_d)
+    if not re.match(r'^(?:av(?:enida)?\.?|calle|jir[oó]n|jr\.?)\s', q.strip(), re.I):
+        for d in cargar()[0]['distritos']:
+            if term_d in (d['clave'], *d['alias']):
+                results.append(dict(name=d['nombre'], tipo='distrito', codigo=d['codigo'],
+                                    lat=d['lat'], lon=d['lon'], zona='Distrito de Lima · punto de referencia'))
+                break
+    keys=sorted((k for k in indice() if term in k),
+                key=lambda k:(k!=term,not k.startswith(term),len(k),k))
+    return (results+[indice()[k] for k in keys[:8]])[:8]
 
 
 import threading

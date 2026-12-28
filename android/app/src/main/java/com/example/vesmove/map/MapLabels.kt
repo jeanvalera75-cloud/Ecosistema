@@ -119,6 +119,7 @@ class MapLabels(context: Context, attrs: AttributeSet) : View(context, attrs) {
         }
 
         pins.values.forEach(::draw)
+        if (camera.zoom < 13) return // El mapa metropolitano ya incluye etiquetas.
         for (label in labels) {
             if (label.zoom > camera.zoom || drawn.size >= taken.size) break
             draw(label)

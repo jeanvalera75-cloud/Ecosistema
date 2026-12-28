@@ -35,6 +35,7 @@ import com.example.vesmove.model.RouteData
 import com.example.vesmove.navigation.NavigationManager
 import com.example.vesmove.routing.RouteManager
 import com.example.vesmove.search.SearchManager
+import com.example.vesmove.search.District
 import org.maplibre.android.MapLibre
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
@@ -52,6 +53,14 @@ abstract class MapActivity : AppCompatActivity() {
     protected abstract val modoSimulador: Boolean
     private val session by viewModels<TripSession>()
     private lateinit var explore: ExplorePanel
+    private var district: District? = null
+
+    private fun showDistrict(value: District?, fit: Boolean = true) {
+        district = value
+        mapManager.distrito(value,fit)
+        findViewById<TextView>(R.id.districtLabel).text = value?.name ?: getString(R.string.district)
+        findViewById<View>(R.id.districtRoute).isVisible = value != null
+    }
     private val virtualTrip = com.example.vesmove.simulation.VirtualTrip()
     private var virtualSignals = org.json.JSONArray()
     private var seleccionarSemaforo: (() -> Unit)? = null
@@ -136,7 +145,7 @@ abstract class MapActivity : AppCompatActivity() {
         val dual=android.widget.CheckBox(this).apply {text="Simular ida y vuelta"; isChecked=session.both}
         val speed=EditText(this).apply {hint="Automática";inputType=2;setText(session.kmh?.toString()?:"")}
         form.addView(count);form.addView(amount);form.addView(dual)
-        form.addView(TextView(this).apply{text="Velocidad simulada (1 a 150 km/h). Deja vacío para usar el tráfico por horario."})
+        form.addView(TextView(this).apply{text="Velocidad simulada (1 a 150 km/h). Deja vacío para usar el tiempo de la ruta y los perfiles horarios donde estén disponibles."})
         form.addView(speed)
         MaterialAlertDialogBuilder(this).setTitle("Añadir vehículos").setView(form)
             .setNegativeButton("Cancelar",null).setPositiveButton("Aplicar"){_,_->
@@ -787,6 +796,11 @@ abstract class MapActivity : AppCompatActivity() {
         )
         mapManager.iniciar(savedInstanceState) {
             mapManager.destacarCorredor(!modoSimulador && explore.exploring)
+            savedInstanceState?.getString("districtId")?.let { code ->
+                searchManager.listDistricts { entries ->
+                    if (explore.exploring && district == null) showDistrict(entries.find { it.code == code }, false)
+                }
+            }
             mapManager.marcarOrigen(origenManual)
             destinoSeleccionado?.let { mapManager.mostrarDestino(it, nombreDestino, false) }
             for (i in 0 until virtualSignals.length()) {
@@ -887,6 +901,7 @@ abstract class MapActivity : AppCompatActivity() {
             WindowCompat.getInsetsController(window, etBuscar).hide(WindowInsetsCompat.Type.ime())
             textoBusqueda(if (map) "" else nombreDestino)
             explore.selectMap(map)
+            if (district != null) showDistrict(null)
             mapManager.destacarCorredor(map)
             if (navigationManager.activa) btnRuta.visibility = View.GONE
         }
@@ -896,6 +911,27 @@ abstract class MapActivity : AppCompatActivity() {
                 switchTab(false)
             } else Toast.makeText(this, "Esperando mapa…", Toast.LENGTH_SHORT).show()
         }, { menuVirtual(true) })
+        findViewById<View>(R.id.chooseDistrict).setOnClickListener {
+            if (!mapManager.listo) { notice("Esperando mapa…"); return@setOnClickListener }
+            cancelarBusqueda()
+            ocultarPanel()
+            etBuscar.clearFocus()
+            WindowCompat.getInsetsController(window, etBuscar).hide(WindowInsetsCompat.Type.ime())
+            searchManager.listDistricts { districts ->
+                if (!screenActive || isFinishing || !explore.exploring) return@listDistricts
+                MaterialAlertDialogBuilder(this).setTitle("Distritos de Lima")
+                    .setItems(districts.map { it.name }.toTypedArray()) { _, index ->
+                        val d=districts[index]
+                        textoBusqueda(d.name)
+                        showDistrict(d)
+                    }.setNegativeButton("Cancelar",null).show()
+            }
+        }
+        findViewById<View>(R.id.districtRoute).setOnClickListener {
+            val d = district ?: return@setOnClickListener
+            mostrarDestino(d.center, d.name + " · punto de referencia")
+            switchTab(false)
+        }
         reuse = { from, to ->
             if (mapManager.listo) {
                 asignarOrigen(from.point,from.name)
@@ -1049,7 +1085,9 @@ abstract class MapActivity : AppCompatActivity() {
                     (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
                         .hideSoftInputFromWindow(etBuscar.windowToken, 0)
                     etBuscar.clearFocus()
-                    if (buscandoOrigen) {
+                    if (explore.exploring && !buscandoOrigen && resultado.distrito != null) {
+                        showDistrict(resultado.distrito)
+                    } else if (buscandoOrigen) {
                         asignarOrigen(resultado.posicion, resultado.nombre)
                         mapManager.centrarMapa(resultado.posicion)
                         buscandoOrigen = false
@@ -1064,16 +1102,17 @@ abstract class MapActivity : AppCompatActivity() {
             }
             showSuggestions()
         }
-        fun ejecutarBusqueda() {
+        fun ejecutarBusqueda(confirmar:Boolean = false) {
             cancelarBusqueda()
             val texto = etBuscar.text.toString().trim()
             if (texto.length < 3) { ocultarPanel(); return }
             mensaje("Buscando...")
-            searchManager.buscar(texto, ::mostrarResultados, ::mensaje)
+            searchManager.buscar(texto, confirmar, ::mostrarResultados, ::mensaje)
         }
         etBuscar.doAfterTextChanged {
             limpiar.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
             if (!seleccionando) {
+                if (district != null) showDistrict(null)
                 if (!explore.exploring && !buscandoOrigen && destinoSeleccionado != null) {
                     invalidarPlan()
                     destinoSeleccionado = null
@@ -1090,9 +1129,9 @@ abstract class MapActivity : AppCompatActivity() {
             }
         }
         limpiar.setOnClickListener { etBuscar.text.clear(); cancelarBusqueda(); ocultarPanel() }
-        btnBuscar.setOnClickListener { ejecutarBusqueda() }
+        btnBuscar.setOnClickListener { ejecutarBusqueda(true) }
         etBuscar.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) { ejecutarBusqueda(); true } else false
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) { ejecutarBusqueda(true); true } else false
         }
 
         btnRuta.setOnClickListener {
@@ -1251,6 +1290,7 @@ abstract class MapActivity : AppCompatActivity() {
         origenManual?.let { outState.putDoubleArray("origen", doubleArrayOf(it.latitude, it.longitude)) }
         destinoSeleccionado?.let { outState.putDoubleArray("destino", doubleArrayOf(it.latitude, it.longitude)) }
         outState.putBoolean("exploring", explore.exploring)
+        district?.let { outState.putString("districtId",it.code) }
         outState.putString("nombreOrigen", nombreOrigen)
         outState.putString("nombreDestino", nombreDestino)
         outState.putString("signals", virtualSignals.toString())

@@ -19,6 +19,11 @@ object ThemeMap {
 fun Style.palette(night:Boolean) {
     fun color(day:String,dark:String) = Color.parseColor(if(night)dark else day)
     getLayer("sea")?.setProperties(backgroundColor(color("#cce7f6","#10202a")))
+    getLayer("calles-lima")?.setProperties(
+        rasterBrightnessMax(if(night) .62f else 1f),
+        rasterContrast(if(night) .18f else 0f),
+        rasterSaturation(if(night) -.32f else 0f)
+    )
     getLayer("land")?.setProperties(fillColor(color("#edf1ef","#25303a")),fillOutlineColor(color("#a9c4be","#485665")))
     getLayer("blocks")?.setProperties(fillColor(color("#dce2e4","#303e49")))
     getLayer("street")?.setProperties(lineColor(color("#ffffff","#617180")))

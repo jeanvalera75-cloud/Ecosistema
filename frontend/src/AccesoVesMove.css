@@ -1,4 +1,20 @@
 /* Fondo y tarjeta de acceso */
+.vm-verificar strong { color: #84f7e7; overflow-wrap: anywhere; }
+.vm-verificar p { margin: .35rem 0 .75rem; line-height: 1.5; }
+.vm-verificar button { min-height: 46px; }
+.vm-verificar button:disabled { opacity: .75; cursor: wait; }
+.pantalla-acceso .vm-acceso .vm-verificar button.vm-acceso-reingreso {
+  background: #71f2e5;
+  color: #102035;
+  font-weight: 700;
+  border-color: #71f2e5;
+}
+.pantalla-acceso .vm-acceso .vm-verificar + .vm-acceso-aviso {
+  margin-top: 12px;
+  color: #c2dff0;
+  font-size: .92rem;
+  line-height: 1.4;
+}
 .vm-acceso {
   --vm-texto: #edf8ff;
   --vm-borde: #39556a;

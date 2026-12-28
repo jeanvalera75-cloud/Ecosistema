@@ -60,13 +60,13 @@ class AccountActivity : AppCompatActivity() {
             val address=email.text.toString().trim()
             if(!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) message("Escribe tu correo electrónico.")
             else action {
-                withContext(Dispatchers.IO) { store.api.fetch("/auth/resend",null,JSONObject().put("email",address)) }
-                message("Si tienes una cuenta pendiente, revisa tu correo.")
+                val data=withContext(Dispatchers.IO) { store.api.fetch("/auth/resend",null,JSONObject().put("email",address)) }
+                verification(address, JSONObject(data).optString("detail","Si tu cuenta está pendiente, revisa tu correo."))
             }
         }
         view(R.id.google).setOnClickListener {
             view(R.id.pair).isVisible=true
-            message("Continúa con Google en el navegador y vuelve con tu código.")
+            message("Elige una cuenta verificada de Google en el navegador. Genera el código de vinculación de Android y vuelve aquí.")
             browser("android")
         }
         view(R.id.pair).setOnClickListener { pair() }
@@ -208,6 +208,17 @@ class AccountActivity : AppCompatActivity() {
         }
     }
 
+    private fun verification(address:String, detail:String) {
+        registering=false
+        showLogin(detail)
+        email.setText(address)
+        MaterialAlertDialogBuilder(this).setTitle("Revisa tu correo")
+            .setMessage("$address\n\n$detail\n\nBusca también en spam. Después de confirmar, vuelve aquí e inicia sesión.")
+            .setPositiveButton("Entendido",null)
+            .setNegativeButton("Corregir correo") { _,_ -> registering=true; showLogin(); email.requestFocus() }
+            .show()
+    }
+
     private fun signIn() {
         if (!view(R.id.authSubmit).isEnabled) return
         WindowCompat.getInsetsController(window, password).hide(WindowInsetsCompat.Type.ime())
@@ -228,6 +239,10 @@ class AccountActivity : AppCompatActivity() {
                 password.text.clear()
                 authenticated(account)
             } catch (e: Exception) {
+                if(e is ApiError && e.status==202) {
+                    verification(address,e.message.orEmpty())
+                    return@launch
+                }
                 failed(e, ::signIn)
                 view(R.id.retryAccount).isVisible = false
             }

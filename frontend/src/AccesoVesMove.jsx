@@ -76,11 +76,38 @@ export default function AccesoVesMove({ volverAlMapa }) {
   const [luz, setLuz] = useState(0)
   const [usuario, setUsuario] = useState(null)
   const [aviso, setAviso] = useState('')
+  const [pendiente, setPendiente] = useState('')
+  const [espera, setEspera] = useState(0)
   const [ocupado, setOcupado] = useState(false)
   const [mostrarClaveEnPantalla, setMostrarClaveEnPantalla] = useState(false)
 
 
   const esAdmin = usuario?.app_metadata?.role === 'admin'
+
+  useEffect(() => {
+    if (!espera) return
+    const timer = window.setTimeout(() => setEspera(n => Math.max(0, n - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [espera])
+
+  function confirmarCorreo(correo, datos) {
+    setPendiente(correo)
+    setEspera(datos.retry_after ?? 60)
+    setAviso(datos.detail || 'Busca el mensaje de confirmación en tu bandeja de entrada o en spam.')
+    setModo('pendiente')
+  }
+
+  async function reenviar(correo) {
+    if (ocupado) return
+    setOcupado(true)
+    try {
+      confirmarCorreo(correo, comprobar(await auth.resend({email: correo})))
+    } catch (error) {
+      setAviso(error.message || 'No se pudo reenviar el correo.')
+    } finally {
+      setOcupado(false)
+    }
+  }
 
   useEffect(()=>{
     let alive=true
@@ -103,6 +130,8 @@ export default function AccesoVesMove({ volverAlMapa }) {
       if (evento === 'PASSWORD_RECOVERY') {
         setModo('nueva')
       } else if (cuenta && ['SIGNED_IN', 'INITIAL_SESSION'].includes(evento)) {
+        setPendiente('')
+        setEspera(0)
         setModo(actual => actual === 'nueva' ? actual : 'sesion')
       }
     })
@@ -161,8 +190,6 @@ export default function AccesoVesMove({ volverAlMapa }) {
     setMostrarClaveEnPantalla(false)
   }
 
-  // Envía el formulario abierto y conserva el teléfono mientras se valida el código.
-
   async function enviar(evento) {
     evento.preventDefault()
     if (ocupado) return
@@ -179,21 +206,25 @@ export default function AccesoVesMove({ volverAlMapa }) {
       }
       switch (modo) {
         case 'registro': {
-          const { session } = comprobar(await auth.signUp({
+          const datos = comprobar(await auth.signUp({
             email: correo,
             password: clave,
           }))
-          if (session) abrir('sesion')
-          else setAviso('Revisa tu correo y abre el enlace de confirmación.')
+          if (datos.session) abrir('sesion')
+          else confirmarCorreo(correo, datos)
           break
         }
         case 'ingresar':
         case 'admin': {
-          const { user } = comprobar(await auth.signInWithPassword({
+          const datos = comprobar(await auth.signInWithPassword({
             email: correo,
             password: clave,
           }))
-          const administrador = user.app_metadata?.role === 'admin'
+          if (datos.pending) {
+            confirmarCorreo(correo, datos)
+            break
+          }
+          const administrador = datos.user.app_metadata?.role === 'admin'
           if (modo === 'admin' && !administrador) {
             comprobar(await auth.signOut({ scope: 'local' }))
             throw new Error('Usa el acceso que corresponde a tu tipo de cuenta.')
@@ -316,6 +347,21 @@ export default function AccesoVesMove({ volverAlMapa }) {
             <p role="status">Cerraste sesión en VesMove.</p>
             <button className="vm-acceso-reingreso" type="button" onClick={() => abrir('ingresar')}>Volver a iniciar sesión</button>
           </div>
+        ) : modo === 'pendiente' ? (
+          <div className="vm-acceso-form vm-verificar">
+            <h3>Revisa tu correo</h3>
+            <strong>{pendiente}</strong>
+            <p>Abre el enlace de confirmación y vuelve a iniciar sesión. Si no ves el mensaje, revisa la carpeta de spam.</p>
+            <button type="button" className="vm-acceso-reingreso" onClick={() => abrir('ingresar')} disabled={ocupado}>
+              Volver a iniciar sesión
+            </button>
+            <button type="button" className="vm-acceso-enlace" disabled={ocupado || espera>0}
+              onClick={() => reenviar(pendiente)}>
+              {espera ? `Reenviar en ${espera} s` : ocupado ? 'Solicitando…' : 'Reenviar correo de confirmación'}
+            </button>
+            <button type="button" className="vm-acceso-enlace" disabled={ocupado}
+              onClick={() => { setPendiente(''); abrir('registro') }}>Corregir correo</button>
+          </div>
         ) : (
           <>
             <div className="vm-acceso-opciones">
@@ -327,7 +373,7 @@ export default function AccesoVesMove({ volverAlMapa }) {
                 <h3>{titulos[modo]}</h3>
                 {mostrarCorreo && (
                   <label>Correo electrónico
-                    <input name="correo" type="email" autoComplete="email" required />
+                    <input name="correo" type="email" autoComplete="email" defaultValue={pendiente} required />
                   </label>
                 )}
 
@@ -377,21 +423,7 @@ export default function AccesoVesMove({ volverAlMapa }) {
                       const campo = evento.currentTarget.form?.elements.namedItem('correo')
                       if (!(campo instanceof HTMLInputElement) || !campo.reportValidity()) return
 
-                      setOcupado(true)
-                      setAviso('')
-
-                      try {
-                        comprobar(await auth.resend({
-                          type: 'signup',
-                          email: campo.value.trim(),
-                        }))
-
-                        setAviso('Si tu cuenta está pendiente de confirmación, revisa tu correo y la carpeta de spam.')
-                      } catch (error) {
-                        setAviso(error.message || 'No se pudo reenviar el correo.')
-                      } finally {
-                        setOcupado(false)
-                      }
+                      await reenviar(campo.value.trim())
                     }}
                   >
                     Reenviar correo de confirmación

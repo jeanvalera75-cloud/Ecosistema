@@ -29,11 +29,14 @@
     <string name="new_signal">Agregar semáforo</string>
     <string name="clear_signals">Limpiar semáforos</string>
     <string name="simulate">Simular navegación</string>
-    <string name="district">Villa El Salvador</string>
-    <string name="region">LIMA, PERÚ</string>
-    <string name="avenues">Avenidas principales</string>
+    <string name="district">Lima Metropolitana</string>
+    <string name="region">43 DISTRITOS · PERÚ</string>
+    <string name="choose_district">Explorar distritos</string>
+    <string name="district_route">Cómo llegar al distrito</string>
+    <string name="avenues">Avenidas de Villa El Salvador</string>
+    <string name="osm_credit">© OpenStreetMap</string>
     <string name="demo">Simular en Pastor Sevilla</string>
-    <string name="street_search">Distrito, avenida o calle</string>
+    <string name="street_search">Distrito, dirección o lugar en Lima</string>
     <string name="brand_name">Ves<font color="#40E9E4">Move</font></string>
     <string name="demo_hint">Elige un horario para simular el recorrido de Pastor Sevilla</string>
     <string-array name="avenue_names">

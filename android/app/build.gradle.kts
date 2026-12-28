@@ -13,6 +13,8 @@ fun endpoint(property: String, defaultUrl: String): String {
 }
 
 android {
+    // Una sola copia del catálogo para la web, la API y el teléfono.
+    sourceSets.getByName("main").assets.srcDir("../../cloud/data/catalog")
     buildFeatures { buildConfig = true }
     namespace = "com.example.vesmove"
     compileSdk {
@@ -25,8 +27,8 @@ android {
         applicationId = "com.example.vesmove"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "2.1"
+        versionCode = 6
+        versionName = "2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,7 +37,7 @@ android {
         debug {
             // El modo USB solo se activa con -Pvesmove.local=true.
             val local = providers.gradleProperty("vesmove.local").orNull?.toBooleanStrict() ?: false
-            manifestPlaceholders["vesmoveLabel"] = if (local) "VesMove local" else "VesMove 2.1"
+            manifestPlaceholders["vesmoveLabel"] = if (local) "VesMove local" else "VesMove 2.2"
             if (!local) applicationIdSuffix = ".online.v21"
             if (local) {
                 buildConfigField("String", "TRAFFIC_URL", "\"http://127.0.0.1:8765\"")

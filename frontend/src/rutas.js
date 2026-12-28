@@ -161,8 +161,8 @@ export async function buscarLugares(nombre, cerca, signal) {
   const consulta = destinoSimple(nombre) || normalizarLugar(nombre)
   try {
     const opciones=await api('/places?q='+encodeURIComponent(nombre),null,signal)
-    if(opciones.length) return opciones.map(({name,lat,lon})=>({
-      id:'ves-'+lat+'-'+lon,geometry:{type:'Point',coordinates:[lon,lat]},properties:{name,place_formatted:'Villa El Salvador'}
+    if(opciones.length) return opciones.map(({name,lat,lon,zona})=>({
+      id:'ves-'+lat+'-'+lon,geometry:{type:'Point',coordinates:[lon,lat]},properties:{name,place_formatted:zona || 'Villa El Salvador'}
     }))
   } catch {signal?.throwIfAborted()}
   const limites = '-77.35,-12.6,-76.5,-11.5'

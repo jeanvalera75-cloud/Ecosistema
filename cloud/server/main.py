@@ -60,7 +60,7 @@ def create_app(root=ROOT, db_path=None, *, postgres_url=None):
         app.state.profiles=ProfileEngine(root,app.state.traffic)
         app.state.routing=RoutingEngine(root,app.state.edges,app.state.traffic,app.state.engine,app.state.start)
         yield
-    app=FastAPI(title='VesMove Traffic API',version='2.1.0',lifespan=lifespan)
+    app=FastAPI(title='VesMove Traffic API',version='2.2.0',lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.include_router(accounts.router)
     app.include_router(identity.router)
@@ -99,7 +99,7 @@ def create_app(root=ROOT, db_path=None, *, postgres_url=None):
         with closing(sqlite3.connect(app.state.traffic_db)) as conn:
             version=conn.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()[0]
         configured = bool(os.getenv('VESMOVE_MAPBOX_TOKEN','').strip())
-        return {'estado':'ok','version':'2.1','cuentas':'postgresql' if isinstance(app.state.db, accounts.Postgres) else 'sqlite','sqlite':True,'schema_version':version,'modo':'experimental','proveedor_trafico':'mapbox' if configured else 'perfiles','auth_externa':bool(os.getenv('VESMOVE_AUTH_URL') and os.getenv('VESMOVE_AUTH_PUBLIC_KEY')),'trafico_real':configured,'cobertura':'por_tramo','trafico_mixto':configured,'navegacion_propia':False}
+        return {'estado':'ok','version':'2.2','cuentas':'postgresql' if isinstance(app.state.db, accounts.Postgres) else 'sqlite','sqlite':True,'schema_version':version,'modo':'experimental','proveedor_trafico':'mapbox' if configured else 'perfiles','auth_externa':bool(os.getenv('VESMOVE_AUTH_URL') and os.getenv('VESMOVE_AUTH_PUBLIC_KEY')),'trafico_real':configured,'cobertura':'por_tramo','trafico_mixto':configured,'navegacion_propia':False}
     @app.get('/roads/summary')
     def summary():
         return {'nodos':app.state.nodes,'tramos':len(app.state.edges),'restricciones_aplicadas':False}

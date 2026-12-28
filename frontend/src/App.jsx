@@ -253,14 +253,14 @@ export default function App({ vista, chatInicial, contacto }) {
 
   // Prepara las sugerencias mientras el usuario escribe.
   const texto = normalizar(consulta);
-  const textoDistrito = aliasDistritos.get(texto) ?? texto;
+  const textoDistrito = distritos.find(d => d.alias?.includes(texto))?.clave ?? aliasDistritos.get(texto) ?? texto;
   const directos = lugaresDirectos(consulta);
   const lugares = directos.length ? directos : sugerirLugares(consulta);
   const resultados = externos.length ? externos : texto.length >= 2
       ? [
           ...lugares.map(resultadoLugar),
           ...distritos
-            .filter(({ clave }) => clave.includes(textoDistrito))
+            .filter(({ clave, alias }) => clave.includes(textoDistrito) || alias?.some(a => a.startsWith(texto)))
             .sort(
               (a, b) =>
                 Number(b.clave === textoDistrito) -
@@ -353,7 +353,14 @@ export default function App({ vista, chatInicial, contacto }) {
         resaltadoRef.current = contorno.addTo(mapa);
       }
       mapa.fitBounds(limites, { padding: [32, 32], maxZoom: 16 });
-      setSeleccion(`${resultado.nombre} · Distrito`);
+      setSeleccion(`${resultado.nombre} · Distrito de Lima. La ruta usa un punto de referencia.`);
+      if (Number.isFinite(resultado.lon) && Number.isFinite(resultado.lat)) {
+        setDestinoMapa({
+          id: "distrito-" + resultado.codigo,
+          geometry: {type: "Point", coordinates: [resultado.lon, resultado.lat]},
+          properties: {name: resultado.nombre, place_formatted: "Distrito de Lima · punto de referencia"},
+        });
+      }
       return;
     }
 

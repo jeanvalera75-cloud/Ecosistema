@@ -7,8 +7,12 @@
         android:textColor="@color/vm_accent" android:text="@string/region"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:letterSpacing="-0.035" android:textSize="22sp" android:textStyle="bold"
-        android:textColor="@color/vm_text" android:text="@string/district"/>
-    <Button android:id="@+id/demo" style="@style/VmButton.Action" android:text="@string/demo"
+        android:id="@+id/districtLabel" android:textColor="@color/vm_text" android:text="@string/district"/>
+    <Button android:id="@+id/chooseDistrict" style="@style/VmButton.Action" android:text="@string/choose_district"
+        android:textSize="14sp" android:minHeight="48dp" android:layout_marginTop="6dp"/>
+    <Button android:id="@+id/districtRoute" style="@style/VmButton" android:text="@string/district_route"
+        android:textSize="14sp" android:minHeight="48dp" android:visibility="gone" android:layout_marginTop="6dp"/>
+    <Button android:id="@+id/demo" style="@style/VmButton" android:text="@string/demo"
         android:textSize="14sp" android:minHeight="48dp" android:layout_marginTop="6dp"/>
     <Button android:id="@+id/avenueToggle" style="@style/VmButton" android:text="@string/avenues"
         android:gravity="center_vertical|start" app:drawableEndCompat="@drawable/vm_ic_plus"

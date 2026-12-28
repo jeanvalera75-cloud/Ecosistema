@@ -196,8 +196,8 @@ export default function Portada({ children }) {
       {!enMapa && <section id="inicio" className="vesmove-portada">
         <div className="vesmove-intro">
           <span className="vesmove-localidad"><FaLocationDot aria-hidden="true" /> Lima, Perú</span>
-          <h1>Muévete por <span>Villa El Salvador</span></h1>
-          <p>Compara cuánto tardarías en llegar según la hora de salida o prueba el tráfico simulado en Pastor Sevilla.</p>
+          <h1>Muévete por <span>Lima</span></h1>
+          <p>Busca direcciones en los 43 distritos, compara rutas o prueba el simulador de Pastor Sevilla en Villa El Salvador.</p>
 
           <div className="vm-inicio-acciones">
           <a className="vesmove-abrir" href="#mapa">
@@ -315,7 +315,7 @@ export default function Portada({ children }) {
           </FotoProyecto>
         </section>
         <nav className="vesmove-funciones" aria-label="Funciones de VesMove">
-          <a href="#mapa"><FaMap aria-hidden="true" /><div><h3>Red vial</h3><p>Busca avenidas de Villa El Salvador y consulta los límites de los distritos de Lima.</p></div></a>
+          <a href="#mapa"><FaMap aria-hidden="true" /><div><h3>Red vial</h3><p>Busca direcciones y consulta los límites de los 43 distritos de Lima.</p></div></a>
           <a href="#rutas"><FaRoute aria-hidden="true" /><div><h3>Comparador de rutas</h3><p>Elige el origen y el destino para comparar tiempos y distancias.</p></div></a>
           <a href="#simulador"><FaChartSimple aria-hidden="true" /><div><h3>Tráfico por hora</h3><p>Consulta los niveles de congestión guardados para la avenida Mariano Pastor Sevilla.</p></div></a>
         </nav>

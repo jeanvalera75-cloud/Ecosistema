@@ -1,4 +1,4 @@
-# VesMove 2.1 · Web y Android
+# VesMove 2.2 · Web y Android
 
 [Inicio](https://vesmove-ecosistema.onrender.com/#inicio) · [Mapa](https://vesmove-ecosistema.onrender.com/#mapa) · [Configuración de Supabase](SUPABASE.md)
 
@@ -6,7 +6,7 @@ La portada React y la aplicación nativa de Android comparten la API de FastAPI.
 
 | Apartado | Cómo usarlo |
 | --- | --- |
-| Mapa | Explora Villa El Salvador o busca un lugar. En la web también puedes ver los límites de los distritos de Lima. |
+| Mapa | Busca un distrito, una dirección o un lugar de Lima. En Android pulsa **Explorar distritos** para ver el contorno y elegir cómo llegar. |
 | Navegación | Elige origen y destino, revisa la duración estimada y activa el GPS para iniciar el recorrido. |
 | Simulador | Prueba Pastor Sevilla o dos puntos. Cambia el día y la hora, coloca vehículos y semáforos y controla la reproducción. A ×100 se ven 100 segundos simulados en un segundo de reproducción. |
 | Historial | Consulta por separado los viajes realizados y las simulaciones completadas con tu cuenta. |
@@ -17,14 +17,22 @@ La portada React y la aplicación nativa de Android comparten la API de FastAPI.
 - `frontend` contiene la página principal basada en la versión de Vite. Para desarrollarla, inicia la API en el puerto 8765 y ejecuta `npm ci` y `npm run dev` desde esa carpeta. Abre `http://localhost:5173/#inicio`.
 - `npm run build` genera la web en `cloud/site`. Publica esa carpeta junto con las fuentes para que Render sirva directamente el resultado. Revisa los cambios antes de subirlos. Toda variable VITE se considera pública.
 - `cloud/server` y `cloud/engines` contienen la API y los cálculos. La carpeta histórica `cloud/web` conserva los catálogos y la versión previa. El sitio prioritario es `cloud/site`.
-- `android` contiene el proyecto Kotlin para Android Studio. La compilación de prueba en línea se instala con el nombre VesMove 2.1 y un identificador independiente. Las cuentas y los viajes ya sincronizados están asociados al servidor.
+- `android` contiene el proyecto Kotlin para Android Studio. La compilación de prueba en línea se instala con el nombre VesMove 2.2. Conserva el identificador de la versión 2.1 para permitir su actualización con la misma firma. Las cuentas y los viajes ya sincronizados están asociados al servidor.
 - Excluye de Git las contraseñas, claves privadas, archivos de entorno, APK, firmas, sesiones y bases locales.
 
 ## Acceso compartido
 
 Para entrar por correo, confirma el enlace que llega a tu bandeja y vuelve a iniciar sesión. Para Google desde Android, abre el navegador desde la aplicación, elige tu cuenta, pulsa **Generar código para Android** e introduce el código en la app. Es válido durante dos minutos y se consume al utilizarlo. En la recuperación de contraseña abre el correo en el mismo navegador que usaste para solicitarlo.
 
-Las cuentas anteriores pueden seguir iniciando sesión con su contraseña de VesMove. Al vincular por primera vez una identidad de Supabase verificada con el mismo correo, se conservan el identificador y los viajes. Se retira la contraseña anterior y se cierran las sesiones anteriores. A partir de ahí se usa el acceso de Supabase o la recuperación por correo.
+Al crear una cuenta o intentar acceder con correo pendiente se solicita un enlace de confirmación. El plazo entre solicitudes para una dirección es de 60 segundos en ambos clientes. El enlace comprueba el correo sin iniciar una sesión automática. Google requiere un correo verificado por el propio proveedor y evita un segundo mensaje. Las cuentas antiguas con contraseña local deberán volver a iniciar sesión y demostrar que tienen acceso al correo. Al vincular por primera vez una identidad de Supabase verificada con el mismo correo, se conservan el identificador y los viajes. Se retira la contraseña anterior y se cierran las sesiones anteriores. A partir de ahí se usa el acceso de Supabase o la recuperación por correo.
+
+## Los 43 distritos de Lima
+
+Android y la web leen el catálogo de `cloud/data/catalog`. Conserva esa carpeta al compilar Android. El archivo `FUENTES-LIMA.txt` recoge la procedencia y las licencias. El catálogo incluye los contornos simplificados y puntos de referencia de la provincia de Lima. No incluye los distritos del Callao como parte de esos 43. Para una ubicación exacta busca la dirección con el distrito o marca el punto. Se reconocen abreviaturas como SJL, SJM, VES, SMP y VMT, además de Surco, Pueblo Libre, Chosica y Cercado de Lima.
+
+En Android abre **Mapa → Explorar distritos** y selecciona un nombre. Para crear una ruta, pulsa **Cómo llegar al distrito**. En **Navegación** y **Simulador** puedes usar la misma búsqueda para ambos extremos. En la web abre **Herramientas del mapa**, selecciona un distrito y pulsa **Cómo llegar**. El acceso rápido a Pastor Sevilla sigue disponible.
+
+El catálogo de distritos se puede consultar sin descargar datos en Android. Las calles de Lima se cargan con conexión a internet al mover el mapa. Android mantiene las capas locales de Villa El Salvador a partir del zoom 13. El fondo usa OpenStreetMap. Respeta las [condiciones del servidor de mapas](https://operations.osmfoundation.org/policies/tiles/) y dimensiona un proveedor adecuado antes de una distribución masiva.
 
 ## Tráfico y alcance
 
@@ -63,7 +71,7 @@ El lanzador crea un entorno aislado en `cloud/.venv`. Para actualizar las depend
 - En **Simulador**, elige día y hora, marca puntos o abre la demostración. En Android entra en **Mapa → Configurar horario** para cambiar el perfil. Puedes añadir semáforos, pausar y acelerar. Solo una reproducción que llega al final se registra en **Historial → Simuladas**. Se guarda el tiempo virtual.
 - El historial incluye origen, destino, distancia de la ruta calculada, duración, fecha y plataforma. No guarda un rastreo continuo del GPS. Se pueden reutilizar los puntos y eliminar entradas. Los cambios se ven al volver a abrir el panel o pulsar su botón de actualización. Al cerrar sesión en la web se limpian los paneles de las demás pestañas del mismo navegador.
 - Si la red falla al guardar, Android conserva el recorrido cifrado y vuelve a intentar el envío al abrir el historial de esa cuenta. En la web, mantén abierta la pestaña hasta que el servidor confirme el guardado. Ante un fallo de red la web vuelve a intentar el envío una vez con el mismo identificador.
-- Los perfiles horarios y ciclos son experimentales. El tráfico y los tiempos son estimaciones. La cartografía local se limita a Villa El Salvador. Los puntos de la ruta se envían a Mapbox u OSRM. Las búsquedas externas pueden consultar Photon o el geocodificador del dispositivo. Si este servicio falla, el simulador puede usar los tramos dirigidos de la propia API y marca el resultado como **mapa local**. Ambos puntos deben estar a 100 m o menos de un nodo y debe existir una conexión. Esta alternativa omite las restricciones de giro y solo se utiliza para simular. La navegación GPS necesita un proveedor de rutas disponible. El GPS y la conectividad pueden variar. Haz las pruebas en un lugar seguro.
+- Los perfiles horarios y ciclos son experimentales. El tráfico y los tiempos son estimaciones. El grafo de simulación sin conexión y los perfiles sintéticos se limitan a Villa El Salvador. El resto de Lima usa la duración del proveedor donde falten datos de tráfico. Los puntos de la ruta se envían a Mapbox u OSRM. Las búsquedas externas pueden consultar Photon o el geocodificador del dispositivo. Si este servicio falla, el simulador puede usar los tramos dirigidos de la propia API y marca el resultado como **mapa local**. Ambos puntos deben estar a 100 m o menos de un nodo y debe existir una conexión. Esta alternativa omite las restricciones de giro y solo se utiliza para simular. La navegación GPS necesita un proveedor de rutas disponible. El GPS y la conectividad pueden variar. Haz las pruebas en un lugar seguro.
 
 ## Publicar en un servidor propio
 
@@ -89,7 +97,7 @@ bash gradlew -Pvesmove.local=true :app:assembleDebug :app:testDebugUnitTest :app
 bash gradlew -Pvesmove.trafficUrl=https://tu-servidor.example :app:assembleDebug
 ```
 
-En Windows usa `gradlew.bat`. El resultado se genera en `app/build/outputs/apk/debug/app-debug.apk`. Usa el primer comando para el APK local y el segundo para un servidor HTTPS que ya tenga esta versión de la API. El APK de depuración no es una versión firmada para distribución en tiendas. En depuración se utiliza el servidor de Render por defecto y la aplicación se llama VesMove 2.1. Para usar USB, compila con -Pvesmove.local=true. La opción local solo se aplica a depuración. Las configuraciones de producción deben usar HTTPS. Para producción configura explícitamente `vesmove.trafficUrl` o actualiza el servicio histórico de Render.
+En Windows usa `gradlew.bat`. El resultado se genera en `app/build/outputs/apk/debug/app-debug.apk`. Usa el primer comando para el APK local y el segundo para un servidor HTTPS que ya tenga esta versión de la API. El APK de depuración no es una versión firmada para distribución en tiendas. En depuración se utiliza el servidor de Render por defecto y la aplicación se llama VesMove 2.2. Para usar USB, compila con -Pvesmove.local=true. La opción local solo se aplica a depuración. Las configuraciones de producción deben usar HTTPS. Para producción configura explícitamente `vesmove.trafficUrl` o actualiza el servicio histórico de Render.
 
 ## Contrato y pruebas
 

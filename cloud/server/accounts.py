@@ -96,12 +96,14 @@ def current_account(request: Request) -> Account:
         raise HTTPException(401, "Inicia sesión para continuar.")
     with database(request.app.state.db) as db:
         row = db.execute("""
-            SELECT a.id, a.email, s.expires, s.digest FROM sessions s
+            SELECT a.id, a.email, s.expires, s.digest, a.password_hash FROM sessions s
             JOIN accounts a ON a.id = s.user_id WHERE s.digest = ? AND s.expires > ?
         """, (digest(token), int(time.time()))).fetchone()
     if not row:
         raise HTTPException(401, "La sesión caducó. Vuelve a iniciar sesión.")
-    account = Account(*row)
+    if os.getenv('VESMOVE_AUTH_URL') and not row[4].startswith("external:"):
+        raise HTTPException(401, "Vuelve a iniciar sesión para verificar tu correo.")
+    account = Account(*row[:4])
     # A different tab may have replaced the browser cookie during a trip.
     expected = request.headers.get("x-vesmove-account")
     if expected is not None and expected != account.id:
@@ -176,6 +178,10 @@ def login(body: Credentials, request: Request, response: Response):
         if row and identity.config():
             return identity.password(body,request,response)
         raise HTTPException(401,"Correo o contraseña incorrectos.") from None
+    if identity.config():
+        return identity.password(body,request,response,legacy=True)
+    if os.getenv("VESMOVE_REQUIRE_POSTGRES") == "1" and isinstance(request.app.state.db,Postgres):
+        raise HTTPException(503,"Espera a que se restablezca el servicio de verificación.")
     with database(request.app.state.db) as db:
         if not row or not db.execute("SELECT 1 FROM accounts WHERE id=? AND password_hash=?", (row[0],row[2])).fetchone():
             raise HTTPException(401,"Vuelve a iniciar sesión.")

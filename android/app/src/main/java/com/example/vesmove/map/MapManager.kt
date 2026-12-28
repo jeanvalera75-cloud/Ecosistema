@@ -14,6 +14,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.module.http.HttpRequestUtil
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -26,6 +27,17 @@ import android.view.Gravity
 // Gestión visual del mapa. Invocar desde el hilo principal.
 class MapManager(private val context: Context, private val mapView: MapView, private val labels: MapLabels,
                  private val scope: androidx.lifecycle.LifecycleCoroutineScope) {
+    companion object {
+        // Cliente exclusivo para el mapa. No comparte los encabezados de sesión de VesMove.
+        private val tiles by lazy {
+            okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
+                val req=chain.request()
+                val ua="VesMove/2.2 (Android; +https://vesmove-ecosistema.onrender.com/)"
+                chain.proceed(if(req.url.host=="tile.openstreetmap.org")
+                    req.newBuilder().header("User-Agent",ua).build() else req)
+            }.build()
+        }
+    }
     private val routeTraffic = RouteTrafficLayer()
     private val trafficLayer = com.example.vesmove.traffic.TrafficLayer()
     fun mostrarTrafico(datos: org.maplibre.geojson.FeatureCollection) {
@@ -240,9 +252,12 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
     val listo: Boolean get() = mapa != null && !destruido
 
     fun iniciar(savedInstanceState: Bundle?, onReady: () -> Unit) {
+        HttpRequestUtil.setOkHttpClient(tiles)
         mapView.onCreate(savedInstanceState)
         mapView.getMapAsync { map ->
             if (!destruido) {
+                map.prefetchZoomDelta = 0
+                map.setTileCacheEnabled(true)
                 map.setStyle("asset://map/style.json") {
                     if (!destruido) {
                         mapa = map
@@ -271,8 +286,8 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
                         }
 
                         if (savedInstanceState == null) map.cameraPosition = CameraPosition.Builder()
-                            .target(LatLng(-12.2130, -76.94572))
-                            .zoom(13.5)
+                            .target(LatLng(-12.062, -77.015))
+                            .zoom(10.0)
                             .build()
 
                         onReady()
@@ -287,6 +302,30 @@ class MapManager(private val context: Context, private val mapView: MapView, pri
         val style = mapa?.style ?: return
         listOf("glow", "highlight").forEach { key ->
             style.getLayer(key)?.setProperties(PropertyFactory.visibility(visibility))
+        }
+    }
+
+    fun distrito(d: com.example.vesmove.search.District?, encuadrar:Boolean = true) {
+        val map = mapa ?: return
+        val style = map.style ?: return
+        val layer = "vm-distrito"
+        val source = "vm-distrito-geometria"
+        if (style.getLayer(layer) != null) style.removeLayer(layer)
+        if (style.getSource(source) != null) style.removeSource(source)
+        if (d == null) return
+        val line = LineString.fromLngLats(d.outline.map { Point.fromLngLat(it.longitude, it.latitude) })
+        style.addSource(GeoJsonSource(source, line))
+        style.addLayer(LineLayer(layer, source).withProperties(
+            PropertyFactory.lineColor(Color.rgb(37, 99, 235)), PropertyFactory.lineWidth(3.5f),
+            PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)
+        ))
+        if (encuadrar) {
+            val bounds=LatLngBounds.Builder()
+            d.outline.forEach { bounds.include(it) }
+            val margin = (context.resources.displayMetrics.density*24).toInt()
+            val top = (mapView.height * .4f).toInt()
+            val bottom = (mapView.height * .16f).toInt()
+            map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), margin, top, margin, bottom), 750)
         }
     }
 

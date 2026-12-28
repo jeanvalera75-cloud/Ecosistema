@@ -1,7 +1,14 @@
 {
   "version": 8,
-  "name": "Villa El Salvador",
+  "name": "Lima · VesMove",
   "sources": {
+    "lima": {
+      "type": "raster",
+      "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      "tileSize": 256,
+      "maxzoom": 19,
+      "attribution": "© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors"
+    },
     "ves": {
       "type": "geojson",
       "data": "asset://map/district.geojson",
@@ -17,7 +24,14 @@
       }
     },
     {
+      "id": "calles-lima",
+      "type": "raster",
+      "source": "lima",
+      "paint": { "raster-fade-duration": 180 }
+    },
+    {
       "id": "land",
+      "minzoom": 13,
       "type": "fill",
       "source": "ves",
       "filter": [
@@ -32,6 +46,7 @@
     },
     {
       "id": "blocks",
+      "minzoom": 13,
       "type": "fill",
       "source": "ves",
       "filter": [
@@ -46,6 +61,7 @@
     },
     {
       "id": "street",
+      "minzoom": 13,
       "type": "line",
       "source": "ves",
       "filter": [
@@ -83,6 +99,7 @@
     },
     {
       "id": "casing",
+      "minzoom": 13,
       "type": "line",
       "source": "ves",
       "filter": [
@@ -120,6 +137,7 @@
     },
     {
       "id": "avenues",
+      "minzoom": 13,
       "type": "line",
       "source": "ves",
       "filter": [

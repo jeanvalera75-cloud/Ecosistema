@@ -61,8 +61,10 @@ class VesApi(private val baseUrl: String = ApiConfig.BASE_URL) {
         return client.newCall(request(path, account, body, delete)).execute().use {
             val data = it.body?.string().orEmpty()
             if (!it.isSuccessful) {
-                val reason = runCatching { JSONObject(data).getString("detail") }.getOrNull()
-                throw ApiError(it.code, reason ?: "Servicio no disponible (HTTP ${it.code}).")
+                val error = runCatching { JSONObject(data) }.getOrNull()
+                val status = if (it.code==403 && error?.optBoolean("pending")==true) 202 else it.code
+                throw ApiError(status, error?.optString("detail")?.takeIf { msg -> msg.isNotBlank() }
+                    ?: "Servicio no disponible (HTTP ${it.code}).")
             }
             data
         }

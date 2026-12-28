@@ -96,6 +96,8 @@ def install_vehicle(app):
             project = Transformer.from_crs(4326, 32718, always_xy=True).transform
             routes = []
             for r in candidates(app,body,profiles):
+                if not r.get('cobertura_trafico_pct') and r.get('fuente_ruta')!='local':
+                    r['fuente_trafico']='sin_datos'
                 if body.velocidad:
                     r['tiempo_base_s']=r['distancia_m']*3.6/body.velocidad
                     r['demora_trafico_s']=0
